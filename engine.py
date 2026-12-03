@@ -19,7 +19,9 @@ SUFFIX_CCY = {
     ".MI": "EUR", ".PA": "EUR", ".DE": "EUR", ".AS": "EUR", ".F": "EUR", ".MC": "EUR",
     ".BR": "EUR", ".LS": "EUR", ".VI": "EUR", ".HE": "EUR", ".SG": "EUR", ".MU": "EUR",
     ".L": "GBp", ".SW": "CHF", ".T": "JPY", ".HK": "HKD", ".TO": "CAD", ".AX": "AUD",
-    ".ST": "SEK", ".CO": "DKK", ".OL": "NOK",
+    ".ST": "SEK", ".CO": "DKK", ".OL": "NOK", ".KS": "KRW", ".KQ": "KRW", ".TW": "TWD",
+    ".TWO": "TWD", ".SS": "CNY", ".SZ": "CNY", ".NS": "INR", ".BO": "INR", ".SA": "BRL",
+    ".MX": "MXN", ".TA": "ILA", ".JO": "ZAc", ".SI": "SGD", ".NZ": "NZD", ".WA": "PLN",
 }
 
 
@@ -27,6 +29,13 @@ SUBUNITS = {"GBp": ("GBP", 100.0), "GBX": ("GBP", 100.0), "ILA": ("ILS", 100.0),
             "ZAc": ("ZAR", 100.0), "ZAC": ("ZAR", 100.0)}
 
 # --------------------------------------------------------------------------- portafoglio
+def empty_portfolio() -> pd.DataFrame:
+    return clean_portfolio(pd.DataFrame(columns=PORTFOLIO_COLUMNS))
+
+
+QUOTE_TYPE = {"EQUITY": "azione", "ETF": "etf", "MUTUALFUND": "etf", "BOND": "obbligazione"}
+
+
 def clean_portfolio(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
     for c in PORTFOLIO_COLUMNS:
@@ -38,8 +47,8 @@ def clean_portfolio(df: pd.DataFrame) -> pd.DataFrame:
     df["ticker"] = df["ticker"].str.upper()
     df["proxy"] = df["proxy"].str.upper()
     df["proxy_storia"] = df["proxy_storia"].str.upper().replace("NAN", "")
-    df["quantita"] = pd.to_numeric(df["quantita"], errors="coerce").fillna(0.0)
-    df["prezzo_manuale"] = pd.to_numeric(df["prezzo_manuale"], errors="coerce")
+    df["quantita"] = pd.to_numeric(df["quantita"], errors="coerce").fillna(0.0).astype(float)
+    df["prezzo_manuale"] = pd.to_numeric(df["prezzo_manuale"], errors="coerce").astype(float)
     inc = df["includi"].astype(object)
     df["includi"] = ~inc.astype(str).str.strip().str.lower().isin(["0", "false", "no", "n", "nan", ""])
     df.loc[inc.isna(), "includi"] = True
@@ -180,7 +189,7 @@ def valuation(pf: pd.DataFrame, data: dict) -> pd.DataFrame:
         mult = 0.01 if r["tipo"].startswith("obblig") else 1.0  # obbligazioni: prezzo su 100 nominale
         rows.append({**r.to_dict(), "prezzo_eur": px, "fonte_prezzo": fonte,
                      "valore_eur": r["quantita"] * px * mult})
-    v = pd.DataFrame(rows)
+    v = pd.DataFrame(rows, columns=list(pf.columns) + ["prezzo_eur", "fonte_prezzo", "valore_eur"])
     tot = v["valore_eur"].sum(skipna=True)
     v["peso"] = v["valore_eur"] / tot if tot else np.nan
     return v

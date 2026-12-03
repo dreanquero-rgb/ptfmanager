@@ -92,9 +92,44 @@ def default_portfolio() -> pd.DataFrame:
 
 
 store = storage.get_store(st.secrets, ROOT)
+
+
+def set_pf(df: pd.DataFrame, name: str | None = None):
+    st.session_state.pf = E.clean_portfolio(df)
+    if name is not None:
+        st.session_state.pf_name = name
+    st.session_state.pf_ver = st.session_state.get("pf_ver", 0) + 1  # azzera lo stato dell'editor
+
+
 if "pf" not in st.session_state:
-    st.session_state.pf = E.clean_portfolio(default_portfolio())
-    st.session_state.pf_name = "Default"
+    set_pf(default_portfolio(), "Default")
+
+
+def portfolio_editor(pf: pd.DataFrame):
+    st.caption("Aggiungi righe in fondo alla tabella (o dalla ricerca nella barra laterale), poi premi "
+               "**Applica**. `proxy`: sostituisce del tutto lo strumento quando non è su Yahoo (es. BTP). "
+               "`proxy_storia`: usato solo per ricostruire la storia che manca a uno strumento recente "
+               "(es. QTUM per VanEck Quantum). `prezzo_manuale`: prezzo per il controvalore; per le "
+               "obbligazioni è su 100 di nominale.")
+    edited = st.data_editor(
+        pf[E.PORTFOLIO_COLUMNS], num_rows="dynamic", use_container_width=True, hide_index=True,
+        column_config={
+            "tipo": st.column_config.SelectboxColumn(options=["azione", "etf", "obbligazione", "altro"]),
+            "includi": st.column_config.CheckboxColumn(default=True),
+            "quantita": st.column_config.NumberColumn(format="%.4f", min_value=0.0),
+            "prezzo_manuale": st.column_config.NumberColumn(format="%.4f"),
+        }, key=f"editor_{st.session_state.get('pf_ver', 0)}")
+    b1, b2, b3 = st.columns([1, 1, 2])
+    if b1.button("Applica modifiche", type="primary"):
+        set_pf(edited)
+        st.rerun()
+    b2.download_button("Scarica CSV", pf[E.PORTFOLIO_COLUMNS].to_csv(index=False).encode(),
+                       "portafoglio.csv", "text/csv")
+    up = b3.file_uploader("Carica un portafoglio (CSV)", type="csv", label_visibility="collapsed")
+    if up is not None and st.session_state.get("last_upload") != up.file_id:
+        st.session_state.last_upload = up.file_id
+        set_pf(pd.read_csv(up), Path(up.name).stem)
+        st.rerun()
 
 
 @st.cache_data(ttl=6 * 3600, show_spinner=False)
@@ -118,12 +153,14 @@ with st.sidebar:
     cur = st.session_state.get("pf_name", "Default")
     choice = st.selectbox("Portafogli salvati", options,
                           index=options.index(cur) if cur in options else 0)
-    c_load, c_del = st.columns(2)
+    c_load, c_new, c_del = st.columns(3)
+    if c_new.button("Nuovo", use_container_width=True, help="Portafoglio vuoto, da costruire da zero"):
+        set_pf(E.empty_portfolio(), "Nuovo")
+        st.rerun()
     if c_load.button("Carica", use_container_width=True):
         try:
             df = default_portfolio() if choice == "Default" else store.load(choice)
-            st.session_state.pf = E.clean_portfolio(df)
-            st.session_state.pf_name = choice
+            set_pf(df, choice)
             st.rerun()
         except storage.StoreError as e:
             st.error(str(e))
@@ -135,7 +172,7 @@ with st.sidebar:
             st.rerun()
         except storage.StoreError as e:
             st.error(str(e))
-    new_name = st.text_input("Salva come", value="" if cur == "Default" else cur,
+    new_name = st.text_input("Salva come", value="" if cur in ("Default", "Nuovo") else cur,
                              placeholder="nome del portafoglio")
     if st.button("Salva portafoglio corrente", use_container_width=True, disabled=not new_name.strip()):
         try:
@@ -182,8 +219,28 @@ with st.sidebar:
             st.caption("Nessun risultato")
         else:
             st.dataframe(res, hide_index=True, use_container_width=True)
+            labels_ = [f"{r.ticker} · {str(r.nome)[:28]} · {r.borsa}" for r in res.itertuples()]
+            pick = st.selectbox("Titolo da aggiungere", range(len(res)), format_func=lambda i: labels_[i])
+            qty = st.number_input("Quantità", min_value=0.0, value=1.0, step=1.0)
+            if st.button("Aggiungi al portafoglio", use_container_width=True):
+                r = res.iloc[pick]
+                row = {"nome": r["nome"] or r["ticker"], "ticker": r["ticker"], "quantita": qty,
+                       "tipo": E.QUOTE_TYPE.get(str(r["tipo"]).upper(), "altro"), "includi": True}
+                set_pf(pd.concat([st.session_state.pf[E.PORTFOLIO_COLUMNS], pd.DataFrame([row])],
+                                 ignore_index=True))
+                st.toast(f"Aggiunto {r['ticker']}")
+                st.rerun()
 
 pf = st.session_state.pf
+if pf.empty:
+    st.markdown(f'<div class="pm-header"><span class="pm-title">Portfolio Manager</span>'
+                f'<span class="pm-sub">{st.session_state.get("pf_name", "Nuovo")} · vuoto</span></div>',
+                unsafe_allow_html=True)
+    st.info("Portafoglio vuoto. Cerca un titolo nella barra laterale e premi **Aggiungi al portafoglio**, "
+            "oppure scrivi ticker e quantità nella tabella e premi **Applica**. Per l'analisi servono "
+            "almeno 2 titoli.")
+    portfolio_editor(pf)
+    st.stop()
 tickers = (set(pf.loc[pf.proxy == "", "ticker"]) | set(pf.loc[pf.proxy != "", "proxy"])
            | set(pf.loc[pf.proxy_storia != "", "proxy_storia"]))
 if bench_ticker:
@@ -220,28 +277,7 @@ with tab_pf:
     c4.metric("Senza prezzo", int((val["fonte_prezzo"] == "mancante").sum()), border=True)
 
     st.subheader("Posizioni")
-    st.caption("Modifica la tabella e premi **Applica**. `proxy`: sostituisce del tutto lo strumento "
-               "quando non è su Yahoo (es. BTP). `proxy_storia`: usato solo per ricostruire la storia "
-               "che manca a uno strumento recente (es. QTUM per VanEck Quantum). `prezzo_manuale`: "
-               "prezzo per il controvalore; per le obbligazioni è su 100 di nominale.")
-    edited = st.data_editor(
-        pf[E.PORTFOLIO_COLUMNS], num_rows="dynamic", use_container_width=True, hide_index=True,
-        column_config={
-            "tipo": st.column_config.SelectboxColumn(options=["azione", "etf", "obbligazione", "altro"]),
-            "includi": st.column_config.CheckboxColumn(),
-            "quantita": st.column_config.NumberColumn(format="%.4f"),
-        }, key="editor")
-    b1, b2, b3 = st.columns([1, 1, 2])
-    if b1.button("Applica modifiche", type="primary"):
-        st.session_state.pf = E.clean_portfolio(edited)
-        st.rerun()
-    b2.download_button("Scarica CSV", pf[E.PORTFOLIO_COLUMNS].to_csv(index=False).encode(),
-                       "portafoglio.csv", "text/csv")
-    up = b3.file_uploader("Carica un portafoglio (CSV)", type="csv", label_visibility="collapsed")
-    if up is not None and st.session_state.get("last_upload") != up.file_id:
-        st.session_state.last_upload = up.file_id
-        st.session_state.pf = E.clean_portfolio(pd.read_csv(up))
-        st.rerun()
+    portfolio_editor(pf)
 
     show = val[["nome", "ticker", "tipo", "quantita", "prezzo_eur", "fonte_prezzo", "valore_eur", "peso"]]
     st.dataframe(show.style.format({"prezzo_eur": "{:,.3f}", "valore_eur": "€ {:,.2f}",
