@@ -1,4 +1,4 @@
-"""Motore di calcolo: dati di mercato, conversione in EUR, rischio e ottimizzazione."""
+"""Calculation engine: market data, conversion to EUR, risk and optimisation."""
 from __future__ import annotations
 
 import time
@@ -11,9 +11,16 @@ from scipy.optimize import minimize
 from sklearn.covariance import LedoitWolf
 from sklearn.linear_model import RidgeCV
 
-PERIODS_PER_YEAR = 52  # rendimenti settimanali
+PERIODS_PER_YEAR = 52  # weekly returns
 
-PORTFOLIO_COLUMNS = ["nome", "ticker", "quantita", "tipo", "proxy", "proxy_storia", "prezzo_manuale", "includi"]
+PORTFOLIO_COLUMNS = ["name", "ticker", "quantity", "type", "proxy", "history_proxy", "manual_price", "include"]
+TYPES = ["stock", "etf", "bond", "other"]
+
+# Italian column names and values used by earlier versions: old CSVs keep loading
+LEGACY_COLUMNS = {"nome": "name", "quantita": "quantity", "tipo": "type", "proxy_storia": "history_proxy",
+                  "prezzo_manuale": "manual_price", "includi": "include"}
+LEGACY_TYPES = {"azione": "stock", "azioni": "stock", "obbligazione": "bond", "obbligazioni": "bond",
+                "altro": "other"}
 
 SUFFIX_CCY = {
     ".MI": "EUR", ".PA": "EUR", ".DE": "EUR", ".AS": "EUR", ".F": "EUR", ".MC": "EUR",
@@ -28,34 +35,35 @@ SUFFIX_CCY = {
 SUBUNITS = {"GBp": ("GBP", 100.0), "GBX": ("GBP", 100.0), "ILA": ("ILS", 100.0),
             "ZAc": ("ZAR", 100.0), "ZAC": ("ZAR", 100.0)}
 
-# --------------------------------------------------------------------------- portafoglio
+# --------------------------------------------------------------------------- portfolio
 def empty_portfolio() -> pd.DataFrame:
     return clean_portfolio(pd.DataFrame(columns=PORTFOLIO_COLUMNS))
 
 
-QUOTE_TYPE = {"EQUITY": "azione", "ETF": "etf", "MUTUALFUND": "etf", "BOND": "obbligazione"}
+QUOTE_TYPE = {"EQUITY": "stock", "ETF": "etf", "MUTUALFUND": "etf", "BOND": "bond"}
 
 
 def clean_portfolio(df: pd.DataFrame) -> pd.DataFrame:
-    df = df.copy()
+    df = df.rename(columns={k: v for k, v in LEGACY_COLUMNS.items() if k in df.columns})
     for c in PORTFOLIO_COLUMNS:
         if c not in df.columns:
             df[c] = np.nan
     df = df[PORTFOLIO_COLUMNS]
-    for c in ["nome", "ticker", "tipo", "proxy", "proxy_storia"]:
+    for c in ["name", "ticker", "type", "proxy", "history_proxy"]:
         df[c] = df[c].astype(object).where(df[c].notna(), "").astype(str).str.strip()
     df["ticker"] = df["ticker"].str.upper()
     df["proxy"] = df["proxy"].str.upper()
-    df["proxy_storia"] = df["proxy_storia"].str.upper().replace("NAN", "")
-    df["quantita"] = pd.to_numeric(df["quantita"], errors="coerce").fillna(0.0).astype(float)
-    df["prezzo_manuale"] = pd.to_numeric(df["prezzo_manuale"], errors="coerce").astype(float)
-    inc = df["includi"].astype(object)
-    df["includi"] = ~inc.astype(str).str.strip().str.lower().isin(["0", "false", "no", "n", "nan", ""])
-    df.loc[inc.isna(), "includi"] = True
+    df["history_proxy"] = df["history_proxy"].str.upper().replace("NAN", "")
+    df["quantity"] = pd.to_numeric(df["quantity"], errors="coerce").fillna(0.0).astype(float)
+    df["manual_price"] = pd.to_numeric(df["manual_price"], errors="coerce").astype(float)
+    inc = df["include"].astype(object)
+    df["include"] = ~inc.astype(str).str.strip().str.lower().isin(["0", "false", "no", "n", "nan", ""])
+    df.loc[inc.isna(), "include"] = True
     df = df[(df["ticker"] != "") & (df["ticker"] != "NAN")].reset_index(drop=True)
-    df["nome"] = np.where(df["nome"] == "", df["ticker"], df["nome"])
-    df["tipo"] = np.where(df["tipo"] == "", "altro", df["tipo"].str.lower())
-    df["serie"] = np.where(df["proxy"] != "", df["proxy"], df["ticker"])
+    df["name"] = np.where(df["name"] == "", df["ticker"], df["name"])
+    t = df["type"].str.lower().replace(LEGACY_TYPES)
+    df["type"] = np.where(t.isin(TYPES), t, "other")
+    df["series"] = np.where(df["proxy"] != "", df["proxy"], df["ticker"])
     return df
 
 
@@ -90,10 +98,10 @@ def _download(tickers: list[str], start: str) -> pd.DataFrame:
 
 
 def fix_splits(close: pd.DataFrame, adj: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, list]:
-    """Yahoo a volte non rettifica i frazionamenti degli ETF europei (es. ANX.MI nel 2026).
-    Un salto giornaliero vicino a un rapporto intero >= 4 viene trattato come split e la storia
-    precedente viene riscalata. I movimenti di mercato veri di quella grandezza non esistono
-    su titoli liquidi, ma ogni correzione viene comunque segnalata."""
+    """Yahoo sometimes misses splits on European ETFs (e.g. ANX.MI in 2026).
+    A daily jump close to an integer ratio >= 4 is treated as a split and earlier history is
+    rescaled. Genuine moves that large do not happen on liquid instruments, but every correction
+    is reported to the user anyway."""
     found = []
     for t in close.columns:
         s = close[t].dropna()
@@ -111,13 +119,13 @@ def fix_splits(close: pd.DataFrame, adj: pd.DataFrame) -> tuple[pd.DataFrame, pd
 
 
 def download_prices(tickers: list[str], start: str = "2015-01-01") -> dict:
-    """Scarica Close e Adj Close giornalieri, li converte in EUR. Ritorna un dict di DataFrame."""
+    """Download daily Close and Adj Close and convert them to EUR. Returns a dict of DataFrames."""
     tickers = sorted(set(t for t in tickers if t))
     raw = _download(tickers, start)
     close = raw["Close"] if not raw.empty else pd.DataFrame()
     adj = raw["Adj Close"] if not raw.empty and "Adj Close" in raw.columns.levels[0] else close
     missing = [t for t in tickers if t not in close.columns or close[t].dropna().empty]
-    if missing:  # secondo tentativo, uno alla volta (rate limit di Yahoo)
+    if missing:  # second attempt, one at a time (Yahoo rate limits)
         time.sleep(2)
         for t in missing:
             r = _download([t], start)
@@ -130,7 +138,7 @@ def download_prices(tickers: list[str], start: str = "2015-01-01") -> dict:
     close, adj, splits = fix_splits(close, adj)
 
     ccys = get_currencies(ok)
-    # sottounità: Yahoo quota alcune borse in centesimi (Londra, Tel Aviv, Johannesburg)
+    # subunits: Yahoo quotes some exchanges in cents (London, Tel Aviv, Johannesburg)
     def base_of(c):
         return SUBUNITS.get(c, (str(c).upper(), 1.0))
     fx_needed = sorted({base_of(c)[0] for c in ccys.values()} - {"EUR"})
@@ -149,7 +157,7 @@ def download_prices(tickers: list[str], start: str = "2015-01-01") -> dict:
         base, k = base_of(c)
         if base != "EUR":
             if base not in fx or fx[base].dropna().empty:
-                failed.append(t)  # cambio non disponibile: meglio escludere che usare prezzi non convertiti
+                failed.append(t)  # no FX rate: better to exclude than to use unconverted prices
                 continue
             close_eur[t] = close[t] / k / fx[base]
             adj_eur[t] = adj[t] / k / fx[base]
@@ -160,7 +168,7 @@ def download_prices(tickers: list[str], start: str = "2015-01-01") -> dict:
     return {
         "close_eur": close_eur[keep], "adj_eur": adj_eur[keep], "close_local": close[keep],
         "currency": {t: ccys[t] for t in keep}, "failed": sorted(set(failed)), "splits": splits,
-        "updated": pd.Timestamp.now(tz="Europe/London").strftime("%d/%m/%Y %H:%M"),
+        "updated": pd.Timestamp.now(tz="Europe/London").strftime("%d %b %Y %H:%M"),
     }
 
 
@@ -170,52 +178,52 @@ def search_ticker(query: str) -> pd.DataFrame:
     except Exception:
         return pd.DataFrame()
     return pd.DataFrame([{
-        "ticker": x.get("symbol"), "borsa": x.get("exchange"),
-        "nome": x.get("longname") or x.get("shortname"), "tipo": x.get("quoteType"),
+        "ticker": x.get("symbol"), "exchange": x.get("exchange"),
+        "name": x.get("longname") or x.get("shortname"), "type": x.get("quoteType"),
     } for x in q])
 
 
-# --------------------------------------------------------------------------- valutazione
+# --------------------------------------------------------------------------- valuation
 def valuation(pf: pd.DataFrame, data: dict) -> pd.DataFrame:
     last = data["close_eur"].ffill().iloc[-1] if not data["close_eur"].empty else pd.Series(dtype=float)
     rows = []
     for _, r in pf.iterrows():
-        if pd.notna(r["prezzo_manuale"]):
-            px, fonte = r["prezzo_manuale"], "manuale"
+        if pd.notna(r["manual_price"]):
+            px, src = r["manual_price"], "manual"
         elif r["ticker"] in last.index:
-            px, fonte = last[r["ticker"]], "Yahoo"
+            px, src = last[r["ticker"]], "Yahoo"
         else:
-            px, fonte = np.nan, "mancante"
-        mult = 0.01 if r["tipo"].startswith("obblig") else 1.0  # obbligazioni: prezzo su 100 nominale
-        rows.append({**r.to_dict(), "prezzo_eur": px, "fonte_prezzo": fonte,
-                     "valore_eur": r["quantita"] * px * mult})
-    v = pd.DataFrame(rows, columns=list(pf.columns) + ["prezzo_eur", "fonte_prezzo", "valore_eur"])
-    tot = v["valore_eur"].sum(skipna=True)
-    v["peso"] = v["valore_eur"] / tot if tot else np.nan
+            px, src = np.nan, "missing"
+        mult = 0.01 if r["type"] == "bond" else 1.0  # bonds: price per 100 nominal
+        rows.append({**r.to_dict(), "price_eur": px, "price_source": src,
+                     "value_eur": r["quantity"] * px * mult})
+    v = pd.DataFrame(rows, columns=list(pf.columns) + ["price_eur", "price_source", "value_eur"])
+    tot = v["value_eur"].sum(skipna=True)
+    v["weight"] = v["value_eur"] / tot if tot else np.nan
     return v
 
 
-# --------------------------------------------------------------------------- rendimenti
+# --------------------------------------------------------------------------- returns
 @dataclass
 class Universe:
-    names: list[str]          # etichetta per asset (posizioni raggruppate per serie)
-    series: list[str]         # ticker Yahoo usato per la serie storica
-    returns: pd.DataFrame     # rendimenti settimanali, colonne = series (storia ricostruita inclusa)
-    weights_now: np.ndarray   # pesi attuali (rinormalizzati sugli asset analizzati)
-    values_now: np.ndarray    # controvalore EUR per asset
-    excluded: pd.DataFrame    # posizioni escluse e motivo
-    backfill: pd.DataFrame    # asset con storia ricostruita: settimane reali/ricostruite, metodo, R²
-    synthetic: pd.DataFrame   # maschera booleana: True dove il rendimento è ricostruito
+    names: list[str]          # label per asset (positions grouped by price series)
+    series: list[str]         # Yahoo ticker used for the price history
+    returns: pd.DataFrame     # weekly returns, columns = series (reconstructed history included)
+    weights_now: np.ndarray   # current weights (renormalised over the analysed assets)
+    values_now: np.ndarray    # EUR market value per asset
+    excluded: pd.DataFrame    # excluded positions and reason
+    backfill: pd.DataFrame    # assets with reconstructed history: real/reconstructed weeks, method, R²
+    synthetic: pd.DataFrame   # boolean mask: True where the return is reconstructed
 
 
 def _backfill(y: pd.Series, X: pd.DataFrame, missing: pd.Index, seed: int = 7):
-    """Ricostruisce i rendimenti mancanti di y regredendo y sui regressori X nel periodo comune.
+    """Reconstruct the missing returns of y by regressing y on X over the common period.
 
-    Metodo alla Stambaugh (1997): la storia lunga dei regressori viene usata per stimare la parte
-    mancante. I valori ricostruiti sono beta·X più residui ricampionati dal periodo comune, così
-    volatilità e correlazioni non vengono sottostimate. L'intercetta (alpha) NON viene estesa
-    al passato: si assume che il titolo non abbia rendimento extra fuori dal periodo osservato.
-    Ridge con penalità scelta per cross-validation evita beta instabili con molti regressori."""
+    Stambaugh (1997) style: the long history of the regressors is used to estimate the missing
+    part. Reconstructed values are beta·X plus residuals resampled from the common period, so
+    volatility and correlations are not understated. The intercept (alpha) is NOT extended into
+    the past: the instrument is assumed to earn no excess return outside the observed period.
+    Ridge with a cross-validated penalty avoids unstable betas when there are many regressors."""
     ov = y.dropna().index.intersection(X.dropna().index)
     Xo, yo = X.loc[ov].values, y.loc[ov].values
     model = RidgeCV(alphas=np.logspace(-6, 1, 30), fit_intercept=True).fit(Xo, yo)
@@ -228,7 +236,7 @@ def _backfill(y: pd.Series, X: pd.DataFrame, missing: pd.Index, seed: int = 7):
     return pd.Series(filled, index=missing), float(r2), dict(zip(X.columns, model.coef_))
 
 
-def build_universe(val: pd.DataFrame, data: dict, years: float, short_mode: str = "ricostruisci",
+def build_universe(val: pd.DataFrame, data: dict, years: float, short_mode: str = "reconstruct",
                    min_overlap: int = 26) -> Universe:
     adj = data["adj_eur"]
     weekly_px = adj.resample("W-FRI").last()
@@ -237,26 +245,23 @@ def build_universe(val: pd.DataFrame, data: dict, years: float, short_mode: str 
     weekly = weekly_px.pct_change(fill_method=None).loc[start:].iloc[1:]
     excl, g = [], {}
     for _, r in val.iterrows():
-        s = r["serie"]
-        if not r["includi"]:
-            excl.append((r["nome"], "escluso dall'utente")); continue
+        s = r["series"]
+        if not r["include"]:
+            excl.append((r["name"], "excluded by the user")); continue
         if s not in weekly.columns or weekly[s].dropna().empty:
-            excl.append((r["nome"], f"nessun dato per {s} nella finestra")); continue
-        if not np.isfinite(r["valore_eur"]) or r["valore_eur"] < 0:
-            excl.append((r["nome"], "controvalore mancante")); continue
-        e = g.setdefault(s, {"names": [], "value": 0.0, "proxy_storia": ""})
-        e["names"].append(r["nome"]); e["value"] += r["valore_eur"]
-        if r.get("proxy_storia"):
-            e["proxy_storia"] = r["proxy_storia"]
+            excl.append((r["name"], f"no data for {s} in the window")); continue
+        if not np.isfinite(r["value_eur"]) or r["value_eur"] < 0:
+            excl.append((r["name"], "missing market value")); continue
+        e = g.setdefault(s, {"names": [], "value": 0.0, "history_proxy": ""})
+        e["names"].append(r["name"]); e["value"] += r["value_eur"]
+        if r.get("history_proxy"):
+            e["history_proxy"] = r["history_proxy"]
 
-    # asset con storia completa nella finestra = base della finestra comune
-    def coverage(s):
-        x = weekly[s]
-        return x.first_valid_index(), x.notna().sum()
+    # assets with full history in the window define the common window
     full_len = len(weekly)
     long_ = [s for s in g if weekly[s].notna().sum() >= full_len - 2]
     short = [s for s in g if s not in long_]
-    if not long_:  # nessuno copre tutta la finestra: si parte dal più lungo
+    if not long_:  # nothing covers the whole window: start from the longest
         long_ = [max(g, key=lambda s: weekly[s].notna().sum())]
         short = [s for s in g if s not in long_]
     base = weekly[long_].dropna(how="any")
@@ -267,35 +272,35 @@ def build_universe(val: pd.DataFrame, data: dict, years: float, short_mode: str 
         y = weekly[s].reindex(base.index)
         real = y.notna().sum()
         label = " + ".join(g[s]["names"])
-        if short_mode != "ricostruisci":
-            excl.append((label, f"storia di {real} settimane nella finestra (titoli recenti esclusi)"))
+        if short_mode != "reconstruct":
+            excl.append((label, f"only {real} weeks of history in the window (recent instruments excluded)"))
             g.pop(s); continue
         if real < min_overlap:
-            excl.append((label, f"solo {real} settimane di dati reali, minimo {min_overlap} per ricostruire"))
+            excl.append((label, f"only {real} weeks of real data, at least {min_overlap} needed to reconstruct"))
             g.pop(s); continue
         missing = y.index[y.isna()]
-        px_ = g[s]["proxy_storia"]
+        px_ = g[s]["history_proxy"]
         if px_ and px_ in weekly.columns and weekly[px_].reindex(missing).notna().all():
             X = weekly[[px_]].reindex(base.index)
-            method = f"regressione su proxy {px_}"
+            method = f"regression on proxy {px_}"
         else:
             X = base[long_]
-            method = "regressione ridge sugli altri asset"
+            method = "ridge regression on the other assets"
         filled, r2, betas = _backfill(y, X, missing)
         y = y.copy(); y.loc[missing] = filled
         rets[s] = y
         synth[s] = False; synth.loc[missing, s] = True
         top = sorted(betas.items(), key=lambda kv: -abs(kv[1]))[:3]
-        info.append({"asset": label, "settimane reali": int(real), "settimane ricostruite": len(missing),
-                     "metodo": method, "R² nel periodo comune": r2,
-                     "beta principali": ", ".join(f"{k} {v:.2f}" for k, v in top)})
+        info.append({"asset": label, "real weeks": int(real), "reconstructed weeks": len(missing),
+                     "method": method, "R² (common period)": r2,
+                     "main betas": ", ".join(f"{k} {v:.2f}" for k, v in top)})
     series = [s for s in g if s in rets.columns]
     rets = rets[series]
     synth = synth.reindex(columns=series, fill_value=False)
     values = np.array([g[s]["value"] for s in series], dtype=float)
     w = values / values.sum() if values.sum() > 0 else np.full(len(series), 1 / max(len(series), 1))
     names = [" + ".join(g[s]["names"]) for s in series]
-    return Universe(names, series, rets, w, values, pd.DataFrame(excl, columns=["posizione", "motivo"]),
+    return Universe(names, series, rets, w, values, pd.DataFrame(excl, columns=["position", "reason"]),
                     pd.DataFrame(info), synth)
 
 
@@ -306,14 +311,14 @@ def cov_matrix(rets: pd.DataFrame) -> np.ndarray:
 
 def expected_returns(rets: pd.DataFrame, cov: np.ndarray, method: str, shrink: float,
                      w_ref: np.ndarray, rf: float, risk_aversion: float = 3.0) -> np.ndarray:
-    if method == "implicito":
-        # reverse optimization (prior di Black-Litterman) rispetto ai pesi di riferimento
+    if method == "implied":
+        # reverse optimisation (Black-Litterman prior) from the reference weights
         return rf + risk_aversion * cov @ w_ref
     mu = rets.mean().values * PERIODS_PER_YEAR
     return (1 - shrink) * mu + shrink * mu.mean()
 
 
-# --------------------------------------------------------------------------- ottimizzazione
+# --------------------------------------------------------------------------- optimisation
 def _solve(obj, n, lo, hi, extra=None, x0=None):
     cons = [{"type": "eq", "fun": lambda w: w.sum() - 1}] + (extra or [])
     x0 = np.full(n, 1 / n) if x0 is None else x0
@@ -362,10 +367,10 @@ def frontier(mu, cov, lo, hi, points=30):
         w = _solve(lambda w: w @ cov @ w, len(mu), lo, hi,
                    extra=[{"type": "ineq", "fun": lambda w, t=target: w @ mu - t}], x0=wmin)
         out.append((np.sqrt(w @ cov @ w), w @ mu))
-    return pd.DataFrame(out, columns=["vol", "rend"])
+    return pd.DataFrame(out, columns=["vol", "ret"])
 
 
-# --------------------------------------------------------------------------- metriche
+# --------------------------------------------------------------------------- metrics
 def metrics(w, mu, cov, rets: pd.DataFrame, rf, bench: pd.Series | None = None) -> dict:
     vol = float(np.sqrt(w @ cov @ w))
     er = float(w @ mu)
@@ -376,13 +381,13 @@ def metrics(w, mu, cov, rets: pd.DataFrame, rf, bench: pd.Series | None = None) 
     wealth = np.cumprod(1 + port)
     dd = wealth / np.maximum.accumulate(wealth) - 1
     out = {
-        "Rendimento atteso": er, "Volatilità": vol,
+        "Expected return": er, "Volatility": vol,
         "Sharpe": (er - rf) / vol if vol > 0 else np.nan,
         "Diversification ratio": float(w @ sig / vol) if vol > 0 else np.nan,
-        "N effettivo titoli (1/Σw²)": float(1 / (w ** 2).sum()),
-        "N effettivo di rischio": float(np.exp(-(rcp * np.log(rcp)).sum())),
-        "Max drawdown storico": float(dd.min()) if len(dd) else np.nan,
-        "VaR 95% settimanale (storico)": float(-np.percentile(port, 5)) if len(port) else np.nan,
+        "Effective N holdings (1/Σw²)": float(1 / (w ** 2).sum()),
+        "Effective N risk sources": float(np.exp(-(rcp * np.log(rcp)).sum())),
+        "Historical max drawdown": float(dd.min()) if len(dd) else np.nan,
+        "Weekly VaR 95% (historical)": float(-np.percentile(port, 5)) if len(port) else np.nan,
     }
     if bench is not None:
         b = bench.reindex(rets.index).dropna()
@@ -403,11 +408,11 @@ def risk_contributions(w, cov) -> np.ndarray:
 def walk_forward(rets: pd.DataFrame, w_now: np.ndarray, lookback: int, rebalance: int,
                  lo: float, hi: float, rf: float, mu_method: str, shrink: float,
                  cost_bp: float) -> pd.DataFrame:
-    """Backtest out-of-sample: a ogni ribilanciamento stima solo con i dati passati."""
+    """Out-of-sample backtest: at each rebalance, estimates use past data only."""
     T, n = rets.shape
     if T <= lookback + rebalance:
         return pd.DataFrame()
-    strategies = ["Attuale (pesi fissi)", "Equal weight", "Minimum variance", "Max Sharpe", "Risk parity"]
+    strategies = ["Current (fixed weights)", "Equal weight", "Minimum variance", "Max Sharpe", "Risk parity"]
     w_hold = {s: None for s in strategies}
     out = {s: [] for s in strategies}
     idx = []
@@ -417,7 +422,7 @@ def walk_forward(rets: pd.DataFrame, w_now: np.ndarray, lookback: int, rebalance
             cov = cov_matrix(hist)
             mu = expected_returns(hist, cov, mu_method, shrink, w_now, rf)
             target = {
-                "Attuale (pesi fissi)": w_now, "Equal weight": np.full(n, 1 / n),
+                "Current (fixed weights)": w_now, "Equal weight": np.full(n, 1 / n),
                 "Minimum variance": min_variance(cov, lo, hi),
                 "Max Sharpe": max_sharpe(mu, cov, rf, lo, hi),
                 "Risk parity": risk_parity(cov, lo, hi),
@@ -444,4 +449,4 @@ def perf_stats(r: pd.DataFrame, rf: float) -> pd.DataFrame:
     vol = r.std() * np.sqrt(PERIODS_PER_YEAR)
     wealth = (1 + r).cumprod()
     mdd = (wealth / wealth.cummax() - 1).min()
-    return pd.DataFrame({"CAGR": ann, "Volatilità": vol, "Sharpe": (ann - rf) / vol, "Max drawdown": mdd})
+    return pd.DataFrame({"CAGR": ann, "Volatility": vol, "Sharpe": (ann - rf) / vol, "Max drawdown": mdd})

@@ -1,44 +1,54 @@
 # Portfolio Manager
 
-App Streamlit per analizzare diversificazione e composizione ottima di un portafoglio.
+Streamlit app to analyse the diversification and optimal composition of a portfolio.
 
-- Prezzi giornalieri da Yahoo Finance (`yfinance`), convertiti in EUR, con correzione automatica dei frazionamenti non rettificati.
-- Rendimenti settimanali total return, covarianza Ledoit-Wolf.
-- Diversificazione: contributi al rischio, correlazioni, diversification ratio, numero effettivo di fonti di rischio, beta e tracking error.
-- Ottimizzazione con vincoli di peso: minimum variance, max Sharpe, risk parity, max diversification, frontiera efficiente.
-- Backtest walk-forward out-of-sample con costi di transazione.
-- Ticker liberi: si aggiungono dalla tabella; gli strumenti non presenti su Yahoo (es. BTP) usano un `proxy` per la storia e un `prezzo_manuale` per il controvalore.
-- Strumenti recenti: la storia mancante viene ricostruita (regressione alla Stambaugh sul `proxy_storia` o, se assente, ridge sugli altri asset, più residui ricampionati, senza estendere l'alpha al passato). La finestra di stima resta lunga per tutti.
+- Daily prices from Yahoo Finance (`yfinance`), converted to EUR, with automatic correction of splits Yahoo misses. Currency subunits (GBp, ILA, ZAc) are handled.
+- Weekly total-return returns, Ledoit-Wolf covariance.
+- Diversification: risk contributions, correlations, diversification ratio, effective number of risk sources, beta and tracking error.
+- Optimisation with weight bounds: minimum variance, max Sharpe, risk parity, max diversification, efficient frontier.
+- Walk-forward out-of-sample backtest with transaction costs.
+- Any ticker: add it from the table or from the search. Instruments not on Yahoo (e.g. Italian BTPs) use a `proxy` for the history and a `manual_price` for the market value.
+- Recent instruments: missing history is reconstructed (Stambaugh-style regression on the `history_proxy` or, if empty, ridge on the other assets, plus resampled residuals; alpha is not extended into the past), so the estimation window stays long for everything.
+- Saved portfolios: new, load, save, delete.
 
-## Configurazione
+## Portfolio CSV
 
-Secrets (Streamlit Cloud: Settings > Secrets, in locale `.streamlit/secrets.toml`):
+```
+name,ticker,quantity,type,proxy,history_proxy,manual_price,include
+Vanguard FTSE All-World Acc,VWCE.MI,50,etf,,,,True
+```
+
+`type` is one of `stock`, `etf`, `bond`, `other`. CSVs with the Italian column names used by earlier versions still load.
+
+## Configuration
+
+Secrets (Streamlit Cloud: Settings > Secrets, locally `.streamlit/secrets.toml`):
 
 ```toml
 APP_PASSWORD = "..."
 PORTFOLIO_CSV = """
-nome,ticker,quantita,tipo,proxy,prezzo_manuale,includi
+name,ticker,quantity,type,proxy,history_proxy,manual_price,include
 ...
 """
 ```
 
-Senza `PORTFOLIO_CSV` l'app parte da `portafoglio_esempio.csv`.
+Without `PORTFOLIO_CSV` the app starts from `example_portfolio.csv`.
 
-### Portafogli salvati
+### Saved portfolios
 
-In locale vengono salvati nella cartella `portafogli/` (esclusa da git). Su Streamlit Cloud il disco non è
-permanente, quindi si usa una repo GitHub **privata** separata:
+Locally they are saved in the `portafogli/` folder. On Streamlit Cloud the disk is not persistent, so they are stored on GitHub:
 
 ```toml
-GITHUB_TOKEN = "github_pat_..."   # fine-grained, solo quella repo, permesso Contents: Read and write
-DATA_REPO = "utente/ptfmanager-data"
+GITHUB_TOKEN = "github_pat_..."   # fine-grained, Contents: Read and write on that repo only
+DATA_REPO = "user/repo"
+DATA_BRANCH = "data"              # optional; keeps saves off the branch Streamlit deploys from
 ```
 
-## Avvio in locale
+## Run locally
 
 ```bash
 pip install -r requirements.txt
 streamlit run streamlit_app.py
 ```
 
-Non è una consulenza finanziaria: i risultati dipendono da stime sui dati passati.
+Not financial advice: results depend on estimates from past data.

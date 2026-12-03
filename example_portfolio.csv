@@ -1,0 +1,9 @@
+name,ticker,quantity,type,proxy,history_proxy,manual_price,include
+Vanguard FTSE All-World Acc,VWCE.MI,50.0,etf,,,,True
+Amundi Core S&P 500 Swap EUR Dist,SPX.MI,60.0,etf,,,,True
+iShares Core MSCI Europe EUR Acc,SMEA.MI,30.0,etf,,,,True
+iShares Core EUR Corp Bond,IEAC.MI,20.0,etf,,,,True
+Eni,ENI.MI,200.0,stock,,,,True
+Intesa Sanpaolo,ISP.MI,500.0,stock,,,,True
+Apple,AAPL,10.0,stock,,,,True
+Example BTP 2027,BTP_EXAMPLE,5000.0,bond,IBGS.MI,,100.0,True

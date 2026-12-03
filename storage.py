@@ -1,9 +1,10 @@
-"""Salvataggio dei portafogli.
+"""Saved portfolios.
 
-Due backend:
-- GitHub: file CSV in una repo privata (Secrets GITHUB_TOKEN e DATA_REPO). Serve su Streamlit Cloud,
-  dove il disco del server non è permanente.
-- Locale: cartella `portafogli/` accanto all'app, quando i Secrets GitHub non ci sono.
+Two backends:
+- GitHub: CSV files in a repo/branch (Secrets GITHUB_TOKEN, DATA_REPO, optional DATA_BRANCH).
+  Needed on Streamlit Cloud, where the server disk is not persistent.
+- Local: a `portafogli/` folder next to the app, when the GitHub Secrets are missing.
+The folder keeps its original name so portfolios saved by earlier versions stay visible.
 """
 from __future__ import annotations
 
@@ -21,11 +22,11 @@ API = "https://api.github.com"
 
 def _slug(name: str) -> str:
     s = re.sub(r"[^A-Za-z0-9 _.-]", "", name).strip().replace(" ", "_")
-    return s[:60] or "portafoglio"
+    return s[:60] or "portfolio"
 
 
 class LocalStore:
-    label = "cartella locale"
+    label = "local folder"
 
     def check(self) -> None:
         pass
@@ -55,19 +56,19 @@ class StoreError(Exception):
 
 def _explain(r: requests.Response, repo: str) -> str:
     if r.status_code == 401:
-        return ("GitHub rifiuta il token (401): il valore di GITHUB_TOKEN nei Secrets non è valido. "
-                "Controlla che sia incollato per intero, tra virgolette, senza spazi, e che non sia "
-                "scaduto o revocato.")
+        return ("GitHub rejects the token (401): the GITHUB_TOKEN value in Secrets is not valid. "
+                "Check that it is pasted in full, inside quotes, with no spaces, and that it has not "
+                "expired or been revoked.")
     if r.status_code in (403, 404):
-        return (f"GitHub non concede l'accesso a {repo} ({r.status_code}). Nel token fine-grained: "
-                "Repository access > Only select repositories > aggiungi la repo, e Permissions > "
-                "Contents: Read and write. Controlla anche che DATA_REPO sia scritto esattamente "
-                "come utente/repo.")
-    return f"Errore GitHub {r.status_code}: {r.text[:200]}"
+        return (f"GitHub denies access to {repo} ({r.status_code}). In the fine-grained token: "
+                "Repository access > Only select repositories > add the repo, and Permissions > "
+                "Contents: Read and write. Also check that DATA_REPO is written exactly as "
+                "user/repo, and that DATA_BRANCH (if set) exists.")
+    return f"GitHub error {r.status_code}: {r.text[:200]}"
 
 
 class GitHubStore:
-    label = "repo GitHub privata"
+    label = "GitHub repo"
 
     def __init__(self, token: str, repo: str, branch: str | None = None):
         token = str(token).strip().strip('"').strip("'")
@@ -94,7 +95,7 @@ class GitHubStore:
     def list(self) -> list[str]:
         r = requests.get(self._url(), headers=self.h, params=self._params(), timeout=20)
         if r.status_code == 404:
-            self.check()  # 404 può voler dire cartella vuota oppure repo non accessibile
+            self.check()  # 404 can mean an empty folder or an inaccessible repo
             return []
         if r.status_code != 200:
             raise StoreError(_explain(r, self.repo))
@@ -109,7 +110,7 @@ class GitHubStore:
 
     def save(self, name: str, df: pd.DataFrame) -> str:
         name = _slug(name)
-        body = {"message": f"Salva portafoglio {name}",
+        body = {"message": f"Save portfolio {name}",
                 "content": base64.b64encode(df.to_csv(index=False).encode()).decode()}
         if self.branch:
             body["branch"] = self.branch
@@ -125,7 +126,7 @@ class GitHubStore:
         sha = self._sha(name)
         if not sha:
             return
-        body = {"message": f"Elimina portafoglio {name}", "sha": sha}
+        body = {"message": f"Delete portfolio {name}", "sha": sha}
         if self.branch:
             body["branch"] = self.branch
         r = requests.delete(self._url(f"{name}.csv"), headers=self.h, json=body, timeout=20)
