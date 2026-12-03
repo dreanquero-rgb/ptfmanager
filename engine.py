@@ -23,6 +23,9 @@ SUFFIX_CCY = {
 }
 
 
+SUBUNITS = {"GBp": ("GBP", 100.0), "GBX": ("GBP", 100.0), "ILA": ("ILS", 100.0),
+            "ZAc": ("ZAR", 100.0), "ZAC": ("ZAR", 100.0)}
+
 # --------------------------------------------------------------------------- portafoglio
 def clean_portfolio(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
@@ -118,20 +121,26 @@ def download_prices(tickers: list[str], start: str = "2015-01-01") -> dict:
     close, adj, splits = fix_splits(close, adj)
 
     ccys = get_currencies(ok)
-    fx_needed = sorted({("GBP" if c == "GBp" else c) for c in ccys.values()} - {"EUR"})
+    # sottounità: Yahoo quota alcune borse in centesimi (Londra, Tel Aviv, Johannesburg)
+    def base_of(c):
+        return SUBUNITS.get(c, (str(c).upper(), 1.0))
+    fx_needed = sorted({base_of(c)[0] for c in ccys.values()} - {"EUR"})
     fx = pd.DataFrame(index=close.index)
     if fx_needed:
         fxr = _download([f"EUR{c}=X" for c in fx_needed], start)
         for c in fx_needed:
-            s = fxr["Close"][f"EUR{c}=X"] if not fxr.empty else pd.Series(dtype=float)
+            col = f"EUR{c}=X"
+            ok_fx = not fxr.empty and col in fxr["Close"].columns
+            s = fxr["Close"][col].dropna() if ok_fx else pd.Series(dtype=float)
+            if s.empty:
+                continue
             fx[c] = s.reindex(close.index.union(s.index)).ffill().reindex(close.index)
     close_eur, adj_eur = close.copy(), adj.copy()
     for t, c in ccys.items():
-        k = 100.0 if c == "GBp" else 1.0
-        base = "GBP" if c == "GBp" else c
+        base, k = base_of(c)
         if base != "EUR":
             if base not in fx or fx[base].dropna().empty:
-                failed.append(t)
+                failed.append(t)  # cambio non disponibile: meglio escludere che usare prezzi non convertiti
                 continue
             close_eur[t] = close[t] / k / fx[base]
             adj_eur[t] = adj[t] / k / fx[base]
