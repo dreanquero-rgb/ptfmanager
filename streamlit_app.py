@@ -120,15 +120,21 @@ with st.sidebar:
                           index=options.index(cur) if cur in options else 0)
     c_load, c_del = st.columns(2)
     if c_load.button("Carica", use_container_width=True):
-        df = default_portfolio() if choice == "Default" else store.load(choice)
-        st.session_state.pf = E.clean_portfolio(df)
-        st.session_state.pf_name = choice
-        st.rerun()
+        try:
+            df = default_portfolio() if choice == "Default" else store.load(choice)
+            st.session_state.pf = E.clean_portfolio(df)
+            st.session_state.pf_name = choice
+            st.rerun()
+        except storage.StoreError as e:
+            st.error(str(e))
     if c_del.button("Elimina", use_container_width=True, disabled=choice == "Default"):
-        store.delete(choice)
-        st.session_state.pf_name = "Default"
-        st.toast(f"Eliminato: {choice}")
-        st.rerun()
+        try:
+            store.delete(choice)
+            st.session_state.pf_name = "Default"
+            st.toast(f"Eliminato: {choice}")
+            st.rerun()
+        except storage.StoreError as e:
+            st.error(str(e))
     new_name = st.text_input("Salva come", value="" if cur == "Default" else cur,
                              placeholder="nome del portafoglio")
     if st.button("Salva portafoglio corrente", use_container_width=True, disabled=not new_name.strip()):
@@ -138,10 +144,10 @@ with st.sidebar:
             st.toast(f"Salvato: {nm}")
             st.rerun()
         except Exception as e:
-            st.error(f"Salvataggio non riuscito: {e}")
+            st.error(f"Salvataggio non riuscito: {e}")  # include i messaggi di StoreError
     st.caption(f"Archivio: {store.label}. In uso: **{cur}**")
     if store_err:
-        st.error(f"Archivio non raggiungibile: {store_err}")
+        st.error(store_err)
 
     st.header("Dati")
     if st.button("Aggiorna prezzi", use_container_width=True, type="primary"):

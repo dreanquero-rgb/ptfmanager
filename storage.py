@@ -27,6 +27,9 @@ def _slug(name: str) -> str:
 class LocalStore:
     label = "cartella locale"
 
+    def check(self) -> None:
+        pass
+
     def __init__(self, root: Path):
         self.dir = root / FOLDER
         self.dir.mkdir(exist_ok=True)
@@ -46,10 +49,28 @@ class LocalStore:
         (self.dir / f"{name}.csv").unlink(missing_ok=True)
 
 
+class StoreError(Exception):
+    pass
+
+
+def _explain(r: requests.Response, repo: str) -> str:
+    if r.status_code == 401:
+        return ("GitHub rifiuta il token (401): il valore di GITHUB_TOKEN nei Secrets non è valido. "
+                "Controlla che sia incollato per intero, tra virgolette, senza spazi, e che non sia "
+                "scaduto o revocato.")
+    if r.status_code in (403, 404):
+        return (f"GitHub non concede l'accesso a {repo} ({r.status_code}). Nel token fine-grained: "
+                "Repository access > Only select repositories > aggiungi la repo, e Permissions > "
+                "Contents: Read and write. Controlla anche che DATA_REPO sia scritto esattamente "
+                "come utente/repo.")
+    return f"Errore GitHub {r.status_code}: {r.text[:200]}"
+
+
 class GitHubStore:
     label = "repo GitHub privata"
 
     def __init__(self, token: str, repo: str, branch: str | None = None):
+        token = str(token).strip().strip('"').strip("'")
         self.repo = repo.strip().strip("/")
         self.branch = branch
         self.h = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
@@ -65,16 +86,24 @@ class GitHubStore:
         r = requests.get(self._url(f"{name}.csv"), headers=self.h, params=self._params(), timeout=20)
         return r.json().get("sha") if r.status_code == 200 else None
 
+    def check(self) -> None:
+        r = requests.get(f"{API}/repos/{self.repo}", headers=self.h, timeout=20)
+        if r.status_code != 200:
+            raise StoreError(_explain(r, self.repo))
+
     def list(self) -> list[str]:
         r = requests.get(self._url(), headers=self.h, params=self._params(), timeout=20)
         if r.status_code == 404:
+            self.check()  # 404 può voler dire cartella vuota oppure repo non accessibile
             return []
-        r.raise_for_status()
+        if r.status_code != 200:
+            raise StoreError(_explain(r, self.repo))
         return sorted(x["name"][:-4] for x in r.json() if x["name"].endswith(".csv"))
 
     def load(self, name: str) -> pd.DataFrame:
         r = requests.get(self._url(f"{name}.csv"), headers=self.h, params=self._params(), timeout=20)
-        r.raise_for_status()
+        if r.status_code != 200:
+            raise StoreError(_explain(r, self.repo))
         txt = base64.b64decode(r.json()["content"]).decode("utf-8")
         return pd.read_csv(io.StringIO(txt))
 
@@ -88,7 +117,8 @@ class GitHubStore:
         if sha:
             body["sha"] = sha
         r = requests.put(self._url(f"{name}.csv"), headers=self.h, json=body, timeout=20)
-        r.raise_for_status()
+        if r.status_code not in (200, 201):
+            raise StoreError(_explain(r, self.repo))
         return name
 
     def delete(self, name: str) -> None:
@@ -99,7 +129,8 @@ class GitHubStore:
         if self.branch:
             body["branch"] = self.branch
         r = requests.delete(self._url(f"{name}.csv"), headers=self.h, json=body, timeout=20)
-        r.raise_for_status()
+        if r.status_code != 200:
+            raise StoreError(_explain(r, self.repo))
 
 
 def get_store(secrets, root: Path):
