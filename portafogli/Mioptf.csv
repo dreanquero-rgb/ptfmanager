@@ -1,20 +1,20 @@
-nome,ticker,quantita,tipo,proxy,prezzo_manuale,includi
-Alibaba Group ADS,BABA,12,azione,,,True
-Enel,ENEL.MI,360,azione,,,True
-Eni,ENI.MI,394,azione,,,True
-Intesa Sanpaolo,ISP.MI,800,azione,,,True
-Snam,SRG.MI,320,azione,,,True
-BTP 2.05% 01/08/2027,BTP_2027_205,3000,obbligazione,IBGS.MI,99.366,True
-BTP Valore 13/06/2027,BTP_VALORE_2027,4000,obbligazione,IBGS.MI,100.387,True
-Amundi Core S&P 500 Swap EUR Dist,SPX.MI,115,etf,,,True
-Amundi FTSE MIB Dist,ETFMIB.MI,38,etf,,,True
-Amundi MSCI Robotics & AI Acc,GOAI.MI,20,etf,,,True
-Amundi Nasdaq-100 Swap EUR Acc,ANX.MI,1140,etf,,,True
-iShares Core EUR Corp Bond (ex Barclays),IEAC.MI,17,etf,,,True
-VanEck Quantum Computing,QNTM.MI,160,etf,,,True
-Invesco Nasdaq Biotech Dist,SBIO.MI,49,etf,,,True
-Invesco RAFI US Fundamental Value,PFT.MI,123,etf,,,True
-iShares Core MSCI Europe EUR Acc,SMEA.MI,34,etf,,,True
-SPDR MSCI World Technology,WTEC.MI,20,etf,,,True
-Vanguard FTSE All-World Acc,VWCE.MI,88,etf,,,True
-Xtrackers MSCI World Consumer Staples,XDWS.MI,23,etf,,,True
+nome,ticker,quantita,tipo,proxy,proxy_storia,prezzo_manuale,includi
+Alibaba Group ADS,BABA,12.0,azione,,,,True
+Enel,ENEL.MI,360.0,azione,,,,True
+Eni,ENI.MI,394.0,azione,,,,True
+Intesa Sanpaolo,ISP.MI,800.0,azione,,,,True
+Snam,SRG.MI,320.0,azione,,,,True
+BTP 2.05% 01/08/2027,BTP_2027_205,3000.0,obbligazione,IBGS.MI,,99.366,True
+BTP Valore 13/06/2027,BTP_VALORE_2027,4000.0,obbligazione,IBGS.MI,,100.387,True
+Amundi Core S&P 500 Swap EUR Dist,SPX.MI,115.0,etf,,,,True
+Amundi FTSE MIB Dist,ETFMIB.MI,38.0,etf,,,,True
+Amundi MSCI Robotics & AI Acc,GOAI.MI,20.0,etf,,,,True
+Amundi Nasdaq-100 Swap EUR Acc,ANX.MI,1140.0,etf,,,,True
+iShares Core EUR Corp Bond (ex Barclays),IEAC.MI,17.0,etf,,,,True
+VanEck Quantum Computing,QNTM.MI,160.0,etf,,,,True
+Invesco Nasdaq Biotech Dist,SBIO.MI,49.0,etf,,,,True
+Invesco RAFI US Fundamental Value,PFT.MI,123.0,etf,,,,True
+iShares Core MSCI Europe EUR Acc,SMEA.MI,34.0,etf,,,,True
+SPDR MSCI World Technology,WTEC.MI,20.0,etf,,,,True
+Vanguard FTSE All-World Acc,VWCE.MI,88.0,etf,,,,True
+Xtrackers MSCI World Consumer Staples,XDWS.MI,23.0,etf,,,,True
