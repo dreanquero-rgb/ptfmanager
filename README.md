@@ -23,6 +23,16 @@ nome,ticker,quantita,tipo,proxy,prezzo_manuale,includi
 
 Senza `PORTFOLIO_CSV` l'app parte da `portafoglio_esempio.csv`.
 
+### Portafogli salvati
+
+In locale vengono salvati nella cartella `portafogli/` (esclusa da git). Su Streamlit Cloud il disco non è
+permanente, quindi si usa una repo GitHub **privata** separata:
+
+```toml
+GITHUB_TOKEN = "github_pat_..."   # fine-grained, solo quella repo, permesso Contents: Read and write
+DATA_REPO = "utente/ptfmanager-data"
+```
+
 ## Avvio in locale
 
 ```bash

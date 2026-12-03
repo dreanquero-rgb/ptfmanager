@@ -1,3 +1,26 @@
 [theme]
-base="dark"
-primaryColor="#4F8BF9"
+base = "dark"
+primaryColor = "#E8A33D"
+backgroundColor = "#0B0E13"
+secondaryBackgroundColor = "#121722"
+textColor = "#D7DCE2"
+linkColor = "#E8A33D"
+borderColor = "#252C38"
+dataframeBorderColor = "#252C38"
+showWidgetBorder = true
+showSidebarBorder = true
+baseRadius = "none"
+buttonRadius = "none"
+font = "IBM Plex Sans:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+codeFont = "IBM Plex Mono:https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap"
+headingFont = "IBM Plex Sans:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+headingFontWeights = 600
+headingFontSizes = ["1.6rem", "1.15rem", "1rem"]
+baseFontSize = 14
+metricValueFontSize = "1.35rem"
+metricValueFontWeight = 500
+chartCategoricalColors = ["#E8A33D", "#4C8DD6", "#5FB49C", "#C4566A", "#8E7CC3", "#9AA5B1", "#D98C5F", "#3F6E8C"]
+
+[theme.sidebar]
+backgroundColor = "#0F131A"
+secondaryBackgroundColor = "#161C27"

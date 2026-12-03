@@ -10,9 +10,48 @@ import plotly.graph_objects as go
 import streamlit as st
 
 import engine as E
+import storage
 
-st.set_page_config(page_title="Portfolio Manager", page_icon="📈", layout="wide")
+st.set_page_config(page_title="Portfolio Manager", page_icon="▪", layout="wide")
 ROOT = Path(__file__).parent
+
+# --------------------------------------------------------------------------- stile
+ACCENT = "#E8A33D"
+COLORS = ["#E8A33D", "#4C8DD6", "#5FB49C", "#C4566A", "#8E7CC3", "#9AA5B1", "#D98C5F", "#3F6E8C"]
+st.markdown("""
+<style>
+  *, *::before, *::after { border-radius: 0 !important; }
+  [data-testid="stMetricValue"], [data-testid="stDataFrame"], td, th { font-variant-numeric: tabular-nums; }
+  [data-testid="stMetricLabel"] p { text-transform: uppercase; letter-spacing: .06em; font-size: .72rem; color: #8A94A3; }
+  button[data-baseweb="tab"] p { text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; font-weight: 600; }
+  [data-testid="stSidebar"] h2 { text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; color: #8A94A3;
+       border-bottom: 1px solid #252C38; padding-bottom: .35rem; margin-top: .6rem; }
+  .pm-header { display:flex; justify-content:space-between; align-items:baseline; border-bottom:2px solid #E8A33D;
+       padding-bottom:.4rem; margin-bottom:.6rem; }
+  .pm-title { font-size:1.35rem; font-weight:600; letter-spacing:.14em; text-transform:uppercase; }
+  .pm-sub { font-family:'IBM Plex Mono', monospace; font-size:.78rem; color:#8A94A3; }
+  .block-container { padding-top: 2.2rem; }
+</style>
+""", unsafe_allow_html=True)
+
+
+def style_fig(fig, height=None, title=None):
+    fig.update_layout(
+        template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(family="IBM Plex Sans, sans-serif", size=12, color="#D7DCE2"), colorway=COLORS,
+        margin=dict(l=10, r=10, t=40 if (title or fig.layout.title.text) else 10, b=10),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0, title_text="", font=dict(size=11)),
+        hoverlabel=dict(font_family="IBM Plex Mono"),
+    )
+    if title:
+        fig.update_layout(title=dict(text=title.upper(), font=dict(size=12, color="#8A94A3"), x=0))
+    elif fig.layout.title.text:
+        fig.update_layout(title=dict(text=fig.layout.title.text.upper(), font=dict(size=12, color="#8A94A3"), x=0))
+    fig.update_xaxes(gridcolor="#1C222C", zerolinecolor="#2A3240", linecolor="#2A3240", showline=True)
+    fig.update_yaxes(gridcolor="#1C222C", zerolinecolor="#2A3240", linecolor="#2A3240", showline=True)
+    if height:
+        fig.update_layout(height=height)
+    return fig
 
 
 # --------------------------------------------------------------------------- accesso
@@ -27,7 +66,8 @@ def check_password() -> bool:
         return False
     if st.session_state.get("auth_ok"):
         return True
-    st.title("📈 Portfolio Manager")
+    st.markdown('<div class="pm-header"><span class="pm-title">Portfolio Manager</span>'
+                '<span class="pm-sub">accesso riservato</span></div>', unsafe_allow_html=True)
     with st.form("login"):
         pwd = st.text_input("Password", type="password")
         if st.form_submit_button("Entra"):
@@ -51,8 +91,10 @@ def default_portfolio() -> pd.DataFrame:
         return pd.read_csv(ROOT / "portafoglio_esempio.csv")
 
 
+store = storage.get_store(st.secrets, ROOT)
 if "pf" not in st.session_state:
     st.session_state.pf = E.clean_portfolio(default_portfolio())
+    st.session_state.pf_name = "Default"
 
 
 @st.cache_data(ttl=6 * 3600, show_spinner=False)
@@ -66,8 +108,43 @@ def fmt_eur(x):
 
 # --------------------------------------------------------------------------- sidebar
 with st.sidebar:
+    st.header("Portafoglio")
+    try:
+        saved = store.list()
+        store_err = None
+    except Exception as e:  # token o repo non validi
+        saved, store_err = [], str(e)
+    options = ["Default"] + saved
+    cur = st.session_state.get("pf_name", "Default")
+    choice = st.selectbox("Portafogli salvati", options,
+                          index=options.index(cur) if cur in options else 0)
+    c_load, c_del = st.columns(2)
+    if c_load.button("Carica", use_container_width=True):
+        df = default_portfolio() if choice == "Default" else store.load(choice)
+        st.session_state.pf = E.clean_portfolio(df)
+        st.session_state.pf_name = choice
+        st.rerun()
+    if c_del.button("Elimina", use_container_width=True, disabled=choice == "Default"):
+        store.delete(choice)
+        st.session_state.pf_name = "Default"
+        st.toast(f"Eliminato: {choice}")
+        st.rerun()
+    new_name = st.text_input("Salva come", value="" if cur == "Default" else cur,
+                             placeholder="nome del portafoglio")
+    if st.button("Salva portafoglio corrente", use_container_width=True, disabled=not new_name.strip()):
+        try:
+            nm = store.save(new_name, st.session_state.pf[E.PORTFOLIO_COLUMNS])
+            st.session_state.pf_name = nm
+            st.toast(f"Salvato: {nm}")
+            st.rerun()
+        except Exception as e:
+            st.error(f"Salvataggio non riuscito: {e}")
+    st.caption(f"Archivio: {store.label}. In uso: **{cur}**")
+    if store_err:
+        st.error(f"Archivio non raggiungibile: {store_err}")
+
     st.header("Dati")
-    if st.button("🔄 Aggiorna prezzi", use_container_width=True, type="primary"):
+    if st.button("Aggiorna prezzi", use_container_width=True, type="primary"):
         load_data.clear()
         st.session_state.pop("data_key", None)
     start = st.selectbox("Storico da scaricare dal", ["2015-01-01", "2018-01-01", "2010-01-01"], index=0)
@@ -105,9 +182,10 @@ key = (tuple(sorted(tickers)), start)
 with st.spinner("Scarico i prezzi da Yahoo Finance..."):
     data = load_data(*key)
 
-st.title("📈 Portfolio Manager")
-st.caption(f"Prezzi aggiornati al {data['close_eur'].index.max():%d/%m/%Y} "
-           f"(download: {data['updated']}). Tutti i valori in EUR, rendimenti settimanali total return.")
+st.markdown(f'<div class="pm-header"><span class="pm-title">Portfolio Manager</span>'
+            f'<span class="pm-sub">{st.session_state.get("pf_name", "Default")} · prezzi al '
+            f'{data["close_eur"].index.max():%d/%m/%Y} · download {data["updated"]} · EUR</span></div>',
+            unsafe_allow_html=True)
 if data["failed"]:
     st.warning("Nessun dato da Yahoo per: " + ", ".join(data["failed"]))
 if data["splits"]:
@@ -125,10 +203,11 @@ tab_pf, tab_div, tab_opt, tab_bt, tab_dati = st.tabs(
 
 # --------------------------------------------------------------------------- tab portafoglio
 with tab_pf:
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Controvalore", fmt_eur(val["valore_eur"].sum()))
-    c2.metric("Posizioni", len(val))
-    c3.metric("Asset analizzati", len(uni.series))
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Controvalore", fmt_eur(val["valore_eur"].sum()), border=True)
+    c2.metric("Posizioni", len(val), border=True)
+    c3.metric("Asset analizzati", len(uni.series), border=True)
+    c4.metric("Senza prezzo", int((val["fonte_prezzo"] == "mancante").sum()), border=True)
 
     st.subheader("Posizioni")
     st.caption("Modifica la tabella e premi **Applica**. `proxy`: ticker usato per la storia dei "
@@ -157,11 +236,16 @@ with tab_pf:
     st.dataframe(show.style.format({"prezzo_eur": "{:,.3f}", "valore_eur": "€ {:,.2f}",
                                     "peso": "{:.1%}", "quantita": "{:,.2f}"}),
                  hide_index=True, use_container_width=True)
-    g1, g2 = st.columns(2)
-    g1.plotly_chart(px.pie(val, names="tipo", values="valore_eur", title="Per tipo", hole=0.45),
-                    use_container_width=True)
-    g2.plotly_chart(px.pie(val, names="nome", values="valore_eur", title="Per posizione", hole=0.45),
-                    use_container_width=True)
+    g1, g2 = st.columns([1, 2])
+    by_type = val.groupby("tipo", as_index=False)["peso"].sum().sort_values("peso")
+    fig = px.bar(by_type, x="peso", y="tipo", orientation="h", text_auto=".1%")
+    fig.update_traces(marker_color=ACCENT)
+    fig.update_layout(xaxis_tickformat=".0%", xaxis_title="", yaxis_title="")
+    g1.plotly_chart(style_fig(fig, 60 + 45 * len(by_type), "Allocazione per tipo"), use_container_width=True)
+    by_pos = val.sort_values("peso")
+    fig = px.bar(by_pos, x="peso", y="nome", orientation="h", color="tipo", text_auto=".1%")
+    fig.update_layout(xaxis_tickformat=".0%", xaxis_title="", yaxis_title="")
+    g2.plotly_chart(style_fig(fig, 80 + 26 * len(by_pos), "Allocazione per posizione"), use_container_width=True)
 
 if len(uni.series) < 2 or len(uni.returns) < 30:
     for t in (tab_div, tab_opt, tab_bt):
@@ -180,11 +264,11 @@ with tab_div:
         with st.expander(f"{len(uni.excluded)} posizioni escluse dall'analisi"):
             st.dataframe(uni.excluded, hide_index=True, use_container_width=True)
     m = E.metrics(uni.weights_now, mu, cov, uni.returns, rf, bench)
-    cols = st.columns(4)
+    cols = st.columns(5)
     for i, (k, v) in enumerate(m.items()):
         pct = k in ("Rendimento atteso", "Volatilità", "Max drawdown storico",
                     "VaR 95% settimanale (storico)", "Tracking error")
-        cols[i % 4].metric(k, f"{v:.1%}" if pct else f"{v:.2f}")
+        cols[i % 5].metric(k, f"{v:.1%}" if pct else f"{v:.2f}", border=True)
     st.caption("Diversification ratio = media ponderata delle volatilità / volatilità del portafoglio. "
                "N effettivo di rischio = esponenziale dell'entropia dei contributi al rischio: indica "
                "quante fonti di rischio indipendenti hai davvero.")
@@ -193,18 +277,20 @@ with tab_div:
     dfrc = pd.DataFrame({"asset": labels, "Peso": uni.weights_now, "Contributo al rischio": rc})
     dfrc = dfrc.sort_values("Contributo al rischio", ascending=True)
     fig = go.Figure()
-    fig.add_bar(y=dfrc["asset"], x=dfrc["Peso"], name="Peso", orientation="h")
-    fig.add_bar(y=dfrc["asset"], x=dfrc["Contributo al rischio"], name="Contributo al rischio", orientation="h")
-    fig.update_layout(barmode="group", height=40 + 28 * len(labels), xaxis_tickformat=".0%",
-                      title="Peso vs contributo al rischio", margin=dict(l=10, r=10, t=40, b=10))
-    st.plotly_chart(fig, use_container_width=True)
+    fig.add_bar(y=dfrc["asset"], x=dfrc["Peso"], name="Peso", orientation="h", marker_color="#4C8DD6")
+    fig.add_bar(y=dfrc["asset"], x=dfrc["Contributo al rischio"], name="Contributo al rischio",
+                orientation="h", marker_color=ACCENT)
+    fig.update_layout(barmode="group", xaxis_tickformat=".0%")
+    st.plotly_chart(style_fig(fig, 80 + 30 * len(labels), "Peso vs contributo al rischio"),
+                    use_container_width=True)
 
     corr = uni.returns.corr()
     corr.index = corr.columns = labels
-    fig = px.imshow(corr, color_continuous_scale="RdBu_r", zmin=-1, zmax=1, text_auto=".2f",
-                    title="Correlazioni dei rendimenti settimanali")
-    fig.update_layout(height=200 + 30 * len(labels))
-    st.plotly_chart(fig, use_container_width=True)
+    fig = px.imshow(corr, color_continuous_scale=[[0, "#4C8DD6"], [0.5, "#121722"], [1, "#C4566A"]],
+                    zmin=-1, zmax=1, text_auto=".2f", aspect="auto")
+    fig.update_traces(textfont_size=10)
+    st.plotly_chart(style_fig(fig, 200 + 30 * len(labels), "Correlazioni dei rendimenti settimanali"),
+                    use_container_width=True)
 
 # --------------------------------------------------------------------------- tab ottimizzazione
 with tab_opt:
@@ -221,16 +307,19 @@ with tab_opt:
     }
     fr = E.frontier(mu, cov, lo, hi)
     fig = go.Figure()
-    fig.add_scatter(x=fr["vol"], y=fr["rend"], mode="lines", name="Frontiera efficiente")
+    fig.add_scatter(x=fr["vol"], y=fr["rend"], mode="lines", name="Frontiera efficiente",
+                    line=dict(color="#D7DCE2", width=1.5))
     sig = np.sqrt(np.diag(cov))
     fig.add_scatter(x=sig, y=mu, mode="markers", name="Singoli asset", text=labels,
-                    marker=dict(size=7, opacity=0.5))
-    for n, w in ports.items():
+                    hovertemplate="%{text}<br>vol %{x:.1%}<br>rend %{y:.1%}<extra></extra>",
+                    marker=dict(size=7, symbol="square", color="#5A6475"))
+    for i, (n, w) in enumerate(ports.items()):
         fig.add_scatter(x=[np.sqrt(w @ cov @ w)], y=[w @ mu], mode="markers", name=n,
-                        marker=dict(size=14, symbol="star" if n == "Attuale" else "diamond"))
+                        marker=dict(size=13, symbol="square" if n != "Attuale" else "x",
+                                    color=COLORS[i % len(COLORS)], line=dict(width=1, color="#0B0E13")))
     fig.update_layout(xaxis_title="Volatilità annua", yaxis_title="Rendimento atteso annuo",
-                      xaxis_tickformat=".0%", yaxis_tickformat=".0%", height=520)
-    st.plotly_chart(fig, use_container_width=True)
+                      xaxis_tickformat=".0%", yaxis_tickformat=".0%")
+    st.plotly_chart(style_fig(fig, 520, "Frontiera efficiente (in-sample)"), use_container_width=True)
     st.caption("⚠️ La frontiera è in-sample: con rendimenti stimati sui dati passati sembra sempre "
                "migliore di quello che sarà. Il confronto onesto è nella scheda Backtest.")
 
@@ -283,9 +372,11 @@ with tab_bt:
                    "nella barra laterale o riduci le settimane qui sopra.")
     else:
         wealth = (1 + bt).cumprod() * 100
-        fig = px.line(wealth, title="Valore di 100 € investiti (out-of-sample)")
-        fig.update_layout(yaxis_title="", xaxis_title="", legend_title="")
-        st.plotly_chart(fig, use_container_width=True)
+        fig = px.line(wealth)
+        fig.update_traces(line=dict(width=1.6))
+        fig.update_layout(yaxis_title="", xaxis_title="")
+        st.plotly_chart(style_fig(fig, 460, "Valore di 100 € investiti (out-of-sample)"),
+                        use_container_width=True)
         st.dataframe(E.perf_stats(bt, rf).style.format(
             {"CAGR": "{:.1%}", "Volatilità": "{:.1%}", "Sharpe": "{:.2f}", "Max drawdown": "{:.1%}"}),
             use_container_width=True)
