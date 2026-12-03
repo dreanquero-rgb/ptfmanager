@@ -9,10 +9,11 @@ import pandas as pd
 import yfinance as yf
 from scipy.optimize import minimize
 from sklearn.covariance import LedoitWolf
+from sklearn.linear_model import RidgeCV
 
 PERIODS_PER_YEAR = 52  # rendimenti settimanali
 
-PORTFOLIO_COLUMNS = ["nome", "ticker", "quantita", "tipo", "proxy", "prezzo_manuale", "includi"]
+PORTFOLIO_COLUMNS = ["nome", "ticker", "quantita", "tipo", "proxy", "proxy_storia", "prezzo_manuale", "includi"]
 
 SUFFIX_CCY = {
     ".MI": "EUR", ".PA": "EUR", ".DE": "EUR", ".AS": "EUR", ".F": "EUR", ".MC": "EUR",
@@ -29,10 +30,11 @@ def clean_portfolio(df: pd.DataFrame) -> pd.DataFrame:
         if c not in df.columns:
             df[c] = np.nan
     df = df[PORTFOLIO_COLUMNS]
-    for c in ["nome", "ticker", "tipo", "proxy"]:
+    for c in ["nome", "ticker", "tipo", "proxy", "proxy_storia"]:
         df[c] = df[c].astype(object).where(df[c].notna(), "").astype(str).str.strip()
     df["ticker"] = df["ticker"].str.upper()
     df["proxy"] = df["proxy"].str.upper()
+    df["proxy_storia"] = df["proxy_storia"].str.upper().replace("NAN", "")
     df["quantita"] = pd.to_numeric(df["quantita"], errors="coerce").fillna(0.0)
     df["prezzo_manuale"] = pd.to_numeric(df["prezzo_manuale"], errors="coerce")
     inc = df["includi"].astype(object)
@@ -180,39 +182,103 @@ def valuation(pf: pd.DataFrame, data: dict) -> pd.DataFrame:
 class Universe:
     names: list[str]          # etichetta per asset (posizioni raggruppate per serie)
     series: list[str]         # ticker Yahoo usato per la serie storica
-    returns: pd.DataFrame     # rendimenti settimanali, colonne = series
+    returns: pd.DataFrame     # rendimenti settimanali, colonne = series (storia ricostruita inclusa)
     weights_now: np.ndarray   # pesi attuali (rinormalizzati sugli asset analizzati)
     values_now: np.ndarray    # controvalore EUR per asset
     excluded: pd.DataFrame    # posizioni escluse e motivo
+    backfill: pd.DataFrame    # asset con storia ricostruita: settimane reali/ricostruite, metodo, R²
+    synthetic: pd.DataFrame   # maschera booleana: True dove il rendimento è ricostruito
 
 
-def build_universe(val: pd.DataFrame, data: dict, years: float, min_years: float) -> Universe:
+def _backfill(y: pd.Series, X: pd.DataFrame, missing: pd.Index, seed: int = 7):
+    """Ricostruisce i rendimenti mancanti di y regredendo y sui regressori X nel periodo comune.
+
+    Metodo alla Stambaugh (1997): la storia lunga dei regressori viene usata per stimare la parte
+    mancante. I valori ricostruiti sono beta·X più residui ricampionati dal periodo comune, così
+    volatilità e correlazioni non vengono sottostimate. L'intercetta (alpha) NON viene estesa
+    al passato: si assume che il titolo non abbia rendimento extra fuori dal periodo osservato.
+    Ridge con penalità scelta per cross-validation evita beta instabili con molti regressori."""
+    ov = y.dropna().index.intersection(X.dropna().index)
+    Xo, yo = X.loc[ov].values, y.loc[ov].values
+    model = RidgeCV(alphas=np.logspace(-6, 1, 30), fit_intercept=True).fit(Xo, yo)
+    fitted = model.predict(Xo)
+    resid = yo - fitted
+    r2 = 1 - resid.var() / yo.var() if yo.var() > 0 else np.nan
+    rng = np.random.default_rng(seed)
+    draws = rng.choice(resid - resid.mean(), size=len(missing), replace=True)
+    filled = X.loc[missing].values @ model.coef_ + draws
+    return pd.Series(filled, index=missing), float(r2), dict(zip(X.columns, model.coef_))
+
+
+def build_universe(val: pd.DataFrame, data: dict, years: float, short_mode: str = "ricostruisci",
+                   min_overlap: int = 26) -> Universe:
     adj = data["adj_eur"]
-    weekly = adj.resample("W-FRI").last()
-    end = weekly.index.max()
-    start = end - pd.DateOffset(years=years) if end is not pd.NaT else None
-    excl = []
-    g = {}
+    weekly_px = adj.resample("W-FRI").last()
+    end = weekly_px.index.max()
+    start = end - pd.DateOffset(years=years)
+    weekly = weekly_px.pct_change(fill_method=None).loc[start:].iloc[1:]
+    excl, g = [], {}
     for _, r in val.iterrows():
         s = r["serie"]
         if not r["includi"]:
             excl.append((r["nome"], "escluso dall'utente")); continue
-        if s not in weekly.columns:
-            excl.append((r["nome"], f"nessun dato per {s}")); continue
-        first = weekly[s].first_valid_index()
-        hist_years = (end - first).days / 365.25 if first is not None else 0
-        if hist_years < min_years:
-            excl.append((r["nome"], f"storia di {hist_years:.1f} anni < minimo {min_years:.1f}")); continue
+        if s not in weekly.columns or weekly[s].dropna().empty:
+            excl.append((r["nome"], f"nessun dato per {s} nella finestra")); continue
         if not np.isfinite(r["valore_eur"]) or r["valore_eur"] < 0:
             excl.append((r["nome"], "controvalore mancante")); continue
-        e = g.setdefault(s, {"names": [], "value": 0.0})
+        e = g.setdefault(s, {"names": [], "value": 0.0, "proxy_storia": ""})
         e["names"].append(r["nome"]); e["value"] += r["valore_eur"]
-    series = list(g)
-    rets = weekly[series].loc[start:].pct_change(fill_method=None).iloc[1:].dropna(how="any")
+        if r.get("proxy_storia"):
+            e["proxy_storia"] = r["proxy_storia"]
+
+    # asset con storia completa nella finestra = base della finestra comune
+    def coverage(s):
+        x = weekly[s]
+        return x.first_valid_index(), x.notna().sum()
+    full_len = len(weekly)
+    long_ = [s for s in g if weekly[s].notna().sum() >= full_len - 2]
+    short = [s for s in g if s not in long_]
+    if not long_:  # nessuno copre tutta la finestra: si parte dal più lungo
+        long_ = [max(g, key=lambda s: weekly[s].notna().sum())]
+        short = [s for s in g if s not in long_]
+    base = weekly[long_].dropna(how="any")
+    rets = base.copy()
+    synth = pd.DataFrame(False, index=base.index, columns=long_)
+    info = []
+    for s in short:
+        y = weekly[s].reindex(base.index)
+        real = y.notna().sum()
+        label = " + ".join(g[s]["names"])
+        if short_mode != "ricostruisci":
+            excl.append((label, f"storia di {real} settimane nella finestra (titoli recenti esclusi)"))
+            g.pop(s); continue
+        if real < min_overlap:
+            excl.append((label, f"solo {real} settimane di dati reali, minimo {min_overlap} per ricostruire"))
+            g.pop(s); continue
+        missing = y.index[y.isna()]
+        px_ = g[s]["proxy_storia"]
+        if px_ and px_ in weekly.columns and weekly[px_].reindex(missing).notna().all():
+            X = weekly[[px_]].reindex(base.index)
+            method = f"regressione su proxy {px_}"
+        else:
+            X = base[long_]
+            method = "regressione ridge sugli altri asset"
+        filled, r2, betas = _backfill(y, X, missing)
+        y = y.copy(); y.loc[missing] = filled
+        rets[s] = y
+        synth[s] = False; synth.loc[missing, s] = True
+        top = sorted(betas.items(), key=lambda kv: -abs(kv[1]))[:3]
+        info.append({"asset": label, "settimane reali": int(real), "settimane ricostruite": len(missing),
+                     "metodo": method, "R² nel periodo comune": r2,
+                     "beta principali": ", ".join(f"{k} {v:.2f}" for k, v in top)})
+    series = [s for s in g if s in rets.columns]
+    rets = rets[series]
+    synth = synth.reindex(columns=series, fill_value=False)
     values = np.array([g[s]["value"] for s in series], dtype=float)
     w = values / values.sum() if values.sum() > 0 else np.full(len(series), 1 / max(len(series), 1))
     names = [" + ".join(g[s]["names"]) for s in series]
-    return Universe(names, series, rets, w, values, pd.DataFrame(excl, columns=["posizione", "motivo"]))
+    return Universe(names, series, rets, w, values, pd.DataFrame(excl, columns=["posizione", "motivo"]),
+                    pd.DataFrame(info), synth)
 
 
 def cov_matrix(rets: pd.DataFrame) -> np.ndarray:

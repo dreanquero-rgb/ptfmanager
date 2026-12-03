@@ -1,9 +1,9 @@
-nome,ticker,quantita,tipo,proxy,prezzo_manuale,includi
-Vanguard FTSE All-World Acc,VWCE.MI,50,etf,,,1
-Amundi Core S&P 500 Swap EUR Dist,SPX.MI,60,etf,,,1
-iShares Core MSCI Europe EUR Acc,SMEA.MI,30,etf,,,1
-iShares Core EUR Corp Bond,IEAC.MI,20,etf,,,1
-Eni,ENI.MI,200,azione,,,1
-Intesa Sanpaolo,ISP.MI,500,azione,,,1
-Apple,AAPL,10,azione,,,1
-BTP esempio 2027,BTP_ESEMPIO,5000,obbligazione,IBGS.MI,100,1
+nome,ticker,quantita,tipo,proxy,proxy_storia,prezzo_manuale,includi
+Vanguard FTSE All-World Acc,VWCE.MI,50,etf,,,,1
+Amundi Core S&P 500 Swap EUR Dist,SPX.MI,60,etf,,,,1
+iShares Core MSCI Europe EUR Acc,SMEA.MI,30,etf,,,,1
+iShares Core EUR Corp Bond,IEAC.MI,20,etf,,,,1
+Eni,ENI.MI,200,azione,,,,1
+Intesa Sanpaolo,ISP.MI,500,azione,,,,1
+Apple,AAPL,10,azione,,,,1
+BTP esempio 2027,BTP_ESEMPIO,5000,obbligazione,IBGS.MI,,100,1

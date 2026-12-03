@@ -8,6 +8,7 @@ App Streamlit per analizzare diversificazione e composizione ottima di un portaf
 - Ottimizzazione con vincoli di peso: minimum variance, max Sharpe, risk parity, max diversification, frontiera efficiente.
 - Backtest walk-forward out-of-sample con costi di transazione.
 - Ticker liberi: si aggiungono dalla tabella; gli strumenti non presenti su Yahoo (es. BTP) usano un `proxy` per la storia e un `prezzo_manuale` per il controvalore.
+- Strumenti recenti: la storia mancante viene ricostruita (regressione alla Stambaugh sul `proxy_storia` o, se assente, ridge sugli altri asset, più residui ricampionati, senza estendere l'alpha al passato). La finestra di stima resta lunga per tutti.
 
 ## Configurazione
 

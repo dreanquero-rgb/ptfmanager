@@ -157,9 +157,12 @@ with st.sidebar:
 
     st.header("Parametri")
     years = st.slider("Finestra di stima (anni)", 1.0, 10.0, 5.0, 0.5)
-    min_years = st.slider("Storia minima per includere un titolo (anni)", 0.0, 5.0, 2.0, 0.5,
-                          help="I titoli con meno storia vengono esclusi dall'ottimizzazione, "
-                               "altrimenti accorcerebbero la finestra comune per tutti.")
+    short_mode = st.radio("Titoli con storia più corta della finestra", ["ricostruisci", "escludi"],
+                          help="ricostruisci: la parte mancante viene stimata con una regressione sul "
+                               "proxy_storia (se indicato) o sugli altri asset, più residui ricampionati. "
+                               "La finestra resta lunga per tutti. escludi: il titolo non entra nell'analisi.")
+    min_overlap = st.slider("Settimane reali minime per ricostruire", 12, 104, 26, 2,
+                            disabled=short_mode != "ricostruisci")
     rf = st.number_input("Tasso risk-free annuo", 0.0, 0.10, 0.02, 0.0025, format="%.4f")
     lo, hi = st.slider("Peso minimo / massimo per titolo", 0.0, 1.0, (0.0, 0.25), 0.01)
     mu_method = st.radio("Rendimenti attesi", ["storico", "implicito"],
@@ -181,7 +184,8 @@ with st.sidebar:
             st.dataframe(res, hide_index=True, use_container_width=True)
 
 pf = st.session_state.pf
-tickers = set(pf.loc[pf.proxy == "", "ticker"]) | set(pf.loc[pf.proxy != "", "proxy"])
+tickers = (set(pf.loc[pf.proxy == "", "ticker"]) | set(pf.loc[pf.proxy != "", "proxy"])
+           | set(pf.loc[pf.proxy_storia != "", "proxy_storia"]))
 if bench_ticker:
     tickers.add(bench_ticker)
 key = (tuple(sorted(tickers)), start)
@@ -199,7 +203,7 @@ if data["splits"]:
             "; ".join(f"{t} il {d} ({r})" for t, d, r in data["splits"]))
 
 val = E.valuation(pf, data)
-uni = E.build_universe(val, data, years, min_years)
+uni = E.build_universe(val, data, years, short_mode, min_overlap)
 bench = None
 if bench_ticker in data["adj_eur"].columns:
     bench = data["adj_eur"][bench_ticker].resample("W-FRI").last().pct_change(fill_method=None)
@@ -216,9 +220,10 @@ with tab_pf:
     c4.metric("Senza prezzo", int((val["fonte_prezzo"] == "mancante").sum()), border=True)
 
     st.subheader("Posizioni")
-    st.caption("Modifica la tabella e premi **Applica**. `proxy`: ticker usato per la storia dei "
-               "prezzi quando lo strumento non è su Yahoo (es. BTP). `prezzo_manuale`: prezzo usato "
-               "per il controvalore; per le obbligazioni è su 100 di nominale.")
+    st.caption("Modifica la tabella e premi **Applica**. `proxy`: sostituisce del tutto lo strumento "
+               "quando non è su Yahoo (es. BTP). `proxy_storia`: usato solo per ricostruire la storia "
+               "che manca a uno strumento recente (es. QTUM per VanEck Quantum). `prezzo_manuale`: "
+               "prezzo per il controvalore; per le obbligazioni è su 100 di nominale.")
     edited = st.data_editor(
         pf[E.PORTFOLIO_COLUMNS], num_rows="dynamic", use_container_width=True, hide_index=True,
         column_config={
@@ -266,6 +271,12 @@ labels = uni.names
 with tab_div:
     st.caption(f"Finestra comune: {uni.returns.index.min():%d/%m/%Y} - {uni.returns.index.max():%d/%m/%Y}, "
                f"{len(uni.returns)} settimane, {len(uni.series)} asset. Covarianza Ledoit-Wolf.")
+    if not uni.backfill.empty:
+        st.info(f"Storia ricostruita per {len(uni.backfill)} strumento/i recente/i: i rendimenti mancanti "
+                "sono stimati per regressione nel periodo comune, senza estendere al passato l'alpha "
+                "osservato. Il R² è in-sample: più è basso, più la parte ricostruita è incerta.")
+        st.dataframe(uni.backfill.style.format({"R² nel periodo comune": "{:.2f}"}),
+                     hide_index=True, use_container_width=True)
     if not uni.excluded.empty:
         with st.expander(f"{len(uni.excluded)} posizioni escluse dall'analisi"):
             st.dataframe(uni.excluded, hide_index=True, use_container_width=True)
@@ -386,6 +397,10 @@ with tab_bt:
         st.dataframe(E.perf_stats(bt, rf).style.format(
             {"CAGR": "{:.1%}", "Volatilità": "{:.1%}", "Sharpe": "{:.2f}", "Max drawdown": "{:.1%}"}),
             use_container_width=True)
+        if not uni.backfill.empty:
+            st.caption("Attenzione: per gli strumenti con storia ricostruita il passato è stimato con "
+                       "relazioni osservate dopo, quindi su quel tratto il backtest non è del tutto "
+                       "out-of-sample.")
         st.caption("'Attuale (pesi fissi)' usa i pesi di oggi anche nel passato: contiene un "
                    "look-ahead implicito, perché i pesi riflettono scelte fatte conoscendo la storia. "
                    "Su finestre brevi le differenze tra strategie sono spesso dentro il rumore statistico.")
