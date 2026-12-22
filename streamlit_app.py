@@ -11,6 +11,7 @@ import streamlit as st
 
 import engine as E
 import storage
+import strategy_tab
 
 st.set_page_config(page_title="Portfolio Manager", page_icon="▪", layout="wide")
 ROOT = Path(__file__).parent
@@ -270,8 +271,8 @@ bench = None
 if bench_ticker in data["adj_eur"].columns:
     bench = data["adj_eur"][bench_ticker].resample("W-FRI").last().pct_change(fill_method=None)
 
-tab_pf, tab_div, tab_opt, tab_bt, tab_dati = st.tabs(
-    ["Portfolio", "Diversification", "Optimisation", "Backtest", "Data"])
+tab_pf, tab_div, tab_opt, tab_bt, tab_strat, tab_dati = st.tabs(
+    ["Portfolio", "Diversification", "Optimisation", "Backtest", "Strategy", "Data"])
 
 # --------------------------------------------------------------------------- portfolio tab
 with tab_pf:
@@ -298,6 +299,11 @@ with tab_pf:
     fig = px.bar(by_pos, x="weight", y="name", orientation="h", color="type", text_auto=".1%")
     fig.update_layout(xaxis_tickformat=".0%", xaxis_title="", yaxis_title="")
     g2.plotly_chart(style_fig(fig, 80 + 26 * len(by_pos), "Allocation by position"), use_container_width=True)
+
+# --------------------------------------------------------------------------- strategy tab
+# independent of the portfolio analysis, so it is drawn before the checks below
+with tab_strat:
+    strategy_tab.render(load_data, rf, pf, style_fig, COLORS)
 
 if len(uni.series) < 2 or len(uni.returns) < 30:
     for t in (tab_div, tab_opt, tab_bt):

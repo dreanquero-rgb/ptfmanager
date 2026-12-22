@@ -124,6 +124,7 @@ def download_prices(tickers: list[str], start: str = "2015-01-01") -> dict:
     raw = _download(tickers, start)
     close = raw["Close"] if not raw.empty else pd.DataFrame()
     adj = raw["Adj Close"] if not raw.empty and "Adj Close" in raw.columns.levels[0] else close
+    volume = raw["Volume"].copy() if not raw.empty and "Volume" in raw.columns.levels[0] else pd.DataFrame()
     missing = [t for t in tickers if t not in close.columns or close[t].dropna().empty]
     if missing:  # second attempt, one at a time (Yahoo rate limits)
         time.sleep(2)
@@ -132,6 +133,8 @@ def download_prices(tickers: list[str], start: str = "2015-01-01") -> dict:
             if not r.empty and not r["Close"][t].dropna().empty:
                 close[t] = r["Close"][t]
                 adj[t] = r["Adj Close"][t] if "Adj Close" in r.columns.levels[0] else r["Close"][t]
+                if "Volume" in r.columns.levels[0]:
+                    volume[t] = r["Volume"][t]
     failed = [t for t in tickers if t not in close.columns or close[t].dropna().empty]
     ok = [t for t in tickers if t not in failed]
     close, adj = close[ok].sort_index().copy(), adj[ok].sort_index().copy()
@@ -165,8 +168,9 @@ def download_prices(tickers: list[str], start: str = "2015-01-01") -> dict:
             close_eur[t] = close[t] / k
             adj_eur[t] = adj[t] / k
     keep = [t for t in ok if t not in failed]
+    volume = volume.reindex(index=close.index, columns=keep)  # shares traded (used by the Strategy tab)
     return {
-        "close_eur": close_eur[keep], "adj_eur": adj_eur[keep], "close_local": close[keep],
+        "close_eur": close_eur[keep], "adj_eur": adj_eur[keep], "close_local": close[keep], "volume": volume,
         "currency": {t: ccys[t] for t in keep}, "failed": sorted(set(failed)), "splits": splits,
         "updated": pd.Timestamp.now(tz="Europe/London").strftime("%d %b %Y %H:%M"),
     }
