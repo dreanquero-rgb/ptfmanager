@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import base64
 import io
+import json
 import re
 from pathlib import Path
 
@@ -48,6 +49,13 @@ class LocalStore:
 
     def delete(self, name: str) -> None:
         (self.dir / f"{name}.csv").unlink(missing_ok=True)
+
+    def read_json(self, name: str) -> dict:
+        p = self.dir / f"{name}.json"
+        return json.loads(p.read_text()) if p.exists() else {}
+
+    def write_json(self, name: str, obj: dict) -> None:
+        (self.dir / f"{name}.json").write_text(json.dumps(obj, indent=1, sort_keys=True))
 
 
 class StoreError(Exception):
@@ -131,6 +139,28 @@ class GitHubStore:
             body["branch"] = self.branch
         r = requests.delete(self._url(f"{name}.csv"), headers=self.h, json=body, timeout=20)
         if r.status_code != 200:
+            raise StoreError(_explain(r, self.repo))
+
+
+    def read_json(self, name: str) -> dict:
+        r = requests.get(self._url(f"{name}.json"), headers=self.h, params=self._params(), timeout=20)
+        if r.status_code == 404:
+            self.check()  # tells a missing file from a repository the token cannot see
+            return {}
+        if r.status_code != 200:
+            raise StoreError(_explain(r, self.repo))
+        return json.loads(base64.b64decode(r.json()["content"]).decode("utf-8"))
+
+    def write_json(self, name: str, obj: dict) -> None:
+        r = requests.get(self._url(f"{name}.json"), headers=self.h, params=self._params(), timeout=20)
+        body = {"message": f"Update {name}",
+                "content": base64.b64encode(json.dumps(obj, indent=1, sort_keys=True).encode()).decode()}
+        if self.branch:
+            body["branch"] = self.branch
+        if r.status_code == 200:
+            body["sha"] = r.json()["sha"]
+        r = requests.put(self._url(f"{name}.json"), headers=self.h, json=body, timeout=20)
+        if r.status_code not in (200, 201):
             raise StoreError(_explain(r, self.repo))
 
 

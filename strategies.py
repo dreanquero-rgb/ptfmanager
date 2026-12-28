@@ -1,4 +1,4 @@
-"""Strategy library and backtest engine for the Strategy tab.
+"""Strategy library and backtest engine for the strategy lab.
 
 Every strategy produces a score per asset and per day from data up to that day only
 (shift / rolling windows ending on the day). The backtest trades on the score of `lag` days
@@ -131,8 +131,9 @@ NOT_TESTABLE = [
      "idea": "Composite of EBIT/EV, E/P, FCF/P, intangible-adjusted B/M ranked within sector, quality filter, "
              "momentum overlay; entry 1-5 days after a 10-K / quarterly report, hold 1-3 months.",
      "reference": "Novy-Marx (2013); Asness, Frazzini & Pedersen (2019, QMJ); Eisfeldt, Kim & Papanikolaou (2022)",
-     "data": "Point-in-time fundamentals with filing dates (Compustat via WRDS). Yahoo only has the latest "
-             "few years, restated, so any test would use data not known at the time."},
+     "data": "Fundamentals with filing dates. For US companies the free edgartools library reads them from the SEC, with a "
+             "point-in-time mode; Compustat via WRDS covers more and includes failed companies. Yahoo only has the "
+             "latest few years, restated, so any test would use data not known at the time."},
     {"name": "Monte Carlo DCF on r and g",
      "idea": "Share of (r, g) draws in which DCF equity value exceeds market cap, used as a relative ranking.",
      "reference": "Frankel & Lee (1998); Lee, Myers & Swaminathan (1999)",
@@ -327,3 +328,47 @@ def deflated_sharpe(r: pd.Series, trial_srs: list[float]) -> dict:
 def daily_sharpe(r: pd.Series) -> float:
     r = r.dropna()
     return float(r.mean() / r.std()) if len(r) > 1 and r.std() > 0 else np.nan
+
+
+# --------------------------------------------------------------------------- can it be fooled?
+def noise_test(strategy: Strategy, px: pd.DataFrame, vol: pd.DataFrame, params: dict, until: pd.Timestamp | None,
+               n: int = 30, block: int = 5, seed: int = 3, progress=None, **common) -> np.ndarray:
+    """Yearly edge of the same strategy on histories where the past cannot predict the future.
+
+    The days are shuffled in short blocks, all assets together: each asset keeps its average return,
+    its volatility and its correlation with the others, but the order of events is random. An edge
+    that survives here does not come from timing, it comes from owning today's winners."""
+    p = px if until is None else px[px.index <= until]
+    v = vol.reindex(p.index)
+    r = p.pct_change(fill_method=None)
+    T = len(p)
+    rng = np.random.default_rng(seed)
+    out = []
+    for i in range(n):
+        k = int(np.ceil((T - 1) / block))
+        order = ((rng.permutation(k)[:, None] * block + np.arange(block)).ravel())
+        order = order[order < T - 1] + 1
+        rs = pd.DataFrame(r.values[order], index=p.index[1:], columns=p.columns)
+        vs = pd.DataFrame(v.values[order], index=p.index[1:], columns=p.columns)
+        # assets with a gap keep it: a missing return is a day without that asset
+        ps = (1 + rs.fillna(0.0)).cumprod().where(rs.notna())
+        res = run(strategy, ps, vs, rs, params, **common)
+        out.append(res.edge.mean() * DAYS)
+        if progress:
+            progress((i + 1) / n)
+    return np.array(out)
+
+
+def verdict(edge_in: pd.Series, edge_out: pd.Series, dsr: float, t: float) -> list[tuple[str, bool | None, str]]:
+    """The checks a strategy must pass, each as (name, passed or None if not looked at, detail)."""
+    half = len(edge_in) // 2
+    a, b = edge_in.iloc[:half].mean() * DAYS, edge_in.iloc[half:].mean() * DAYS
+    checks = [("Too large to be luck (t of 3 or more)", bool(t >= 3), f"t = {t:.1f}"),
+              ("Beats the best of all trials by luck (DSR 95%)", bool(dsr >= 0.95), f"DSR = {dsr:.0%}"),
+              ("Present in both halves", bool(a > 0 and b > 0), f"{a:+.1%} and {b:+.1%} a year")]
+    if len(edge_out) > 60:
+        h = edge_out.mean() * DAYS
+        checks.append(("Holds on the years kept aside", bool(h >= edge_in.mean() * DAYS / 2 and h > 0), f"{h:+.1%} a year"))
+    else:
+        checks.append(("Holds on the years kept aside", None, "not opened"))
+    return checks

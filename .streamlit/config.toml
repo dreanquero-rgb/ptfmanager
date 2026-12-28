@@ -1,26 +1,38 @@
+[server]
+enableStaticServing = true
+
+[client]
+toolbarMode = "minimal"
+
 [theme]
 base = "dark"
-primaryColor = "#E8A33D"
-backgroundColor = "#0B0E13"
-secondaryBackgroundColor = "#121722"
-textColor = "#D7DCE2"
-linkColor = "#E8A33D"
-borderColor = "#252C38"
-dataframeBorderColor = "#252C38"
+primaryColor = "#338CED"
+backgroundColor = "#161B21"
+secondaryBackgroundColor = "#1F262E"
+textColor = "#E9EDF0"
+linkColor = "#6AABF1"
+borderColor = "#303943"
+dataframeBorderColor = "#262E37"
+dataframeHeaderBackgroundColor = "#161B21"
 showWidgetBorder = true
 showSidebarBorder = true
 baseRadius = "none"
 buttonRadius = "none"
-font = "IBM Plex Sans:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"
-codeFont = "IBM Plex Mono:https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap"
-headingFont = "IBM Plex Sans:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+font = "Archivo, sans-serif"
+headingFont = "Archivo, sans-serif"
+codeFont = "Archivo, sans-serif"
 headingFontWeights = 600
-headingFontSizes = ["1.6rem", "1.15rem", "1rem"]
-baseFontSize = 14
-metricValueFontSize = "1.35rem"
-metricValueFontWeight = 500
-chartCategoricalColors = ["#E8A33D", "#4C8DD6", "#5FB49C", "#C4566A", "#8E7CC3", "#9AA5B1", "#D98C5F", "#3F6E8C"]
+headingFontSizes = ["1.75rem", "1.25rem", "1.05rem"]
+baseFontSize = 15
+metricValueFontSize = "1.4rem"
+metricValueFontWeight = 600
+
+[[theme.fontFaces]]
+family = "Archivo"
+url = "app/static/archivo.woff2"
+style = "normal"
+weight = "100 900"
 
 [theme.sidebar]
-backgroundColor = "#0F131A"
-secondaryBackgroundColor = "#161C27"
+backgroundColor = "#1A2027"
+secondaryBackgroundColor = "#242C35"

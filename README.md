@@ -1,55 +1,62 @@
 # Portfolio Manager
 
-Streamlit app to analyse the diversification and optimal composition of a portfolio.
+Streamlit app to follow a portfolio: what it is worth, how much risk it carries, and which orders would bring it to a target.
 
-- Daily prices from Yahoo Finance (`yfinance`), converted to EUR, with automatic correction of splits Yahoo misses. Currency subunits (GBp, ILA, ZAc) are handled.
-- Weekly total-return returns, Ledoit-Wolf covariance.
-- Diversification: risk contributions, correlations, diversification ratio, effective number of risk sources, beta and tracking error.
-- Optimisation with weight bounds: minimum variance, max Sharpe, risk parity, max diversification, efficient frontier.
-- Walk-forward out-of-sample backtest with transaction costs.
-- Strategy tab: library of published strategies (momentum 12-1, short-term reversal, short-term momentum on high turnover, 52-week high, low volatility, trend) backtested on daily prices over a preset or custom universe. Signals use only past data, with an execution lag; costs on turnover; comparison with the equal-weight universe; hold-out period kept aside; t-stat, Probabilistic and Deflated Sharpe Ratio counting the configurations tried in the session. Strategies that need fundamentals, option prices or intraday data are listed with the data they require. Universes are today's tickers, so results carry survivorship bias.
-- Any ticker: add it from the table or from the search. Instruments not on Yahoo (e.g. Italian BTPs) use a `proxy` for the history and a `manual_price` for the market value.
-- Recent instruments: missing history is reconstructed (Stambaugh-style regression on the `history_proxy` or, if empty, ridge on the other assets, plus resampled residuals; alpha is not extended into the past), so the estimation window stays long for everything.
-- Saved portfolios: new, load, save, delete.
+| Page | What it answers |
+|---|---|
+| **Overview** | Value, last session, what deserves a look today, and where the money and the risk are |
+| **Holdings** | Every position with the source and time of its price, gains, editing, search, import and export |
+| **Performance** | Today's holdings against the benchmark: growth, falls, month by month |
+| **Risk** | Volatility, bad week, independent bets, past crises replayed on today's holdings, correlations |
+| **Rebalance** | Five targets, how uncertain each one is, and orders in whole units with commissions and tax |
+| **Backtest** | The same methods out of sample, and whether the difference is more than luck |
 
-## Portfolio CSV
+## How the numbers are made
+
+- **Prices.** Yahoo Finance, converted to EUR, with splits Yahoo misses corrected. When today's daily bar is empty the last trade is used, and each price keeps its own time. Currency subunits (GBp, ILA, ZAc) are handled.
+- **History.** Today's quantities at past prices. It is not a track record: purchases and sales are not known.
+- **Estimates.** Weekly total returns, finished weeks only, Ledoit-Wolf covariance. Recent instruments get the missing years from a regression on their `history_proxy` or on the other assets, without extending their recent extra return into the past.
+- **Independent bets.** Squared diversification ratio (Choueifaty, Froidure & Reynier 2013). It replaced a count of risk contributions that ignored correlation and looked far too good.
+- **Unusual moves.** A move is flagged when, net of the market, it is 5 times the median daily move of the last 120 sessions. On a 19-position portfolio this gave about one flag a week over three years; twice the median gave one almost every day.
+- **Orders.** Purchases shrink until fees and tax fit in the money available. Tax applies to gains only and needs the average cost; 26% and 12.5% (government bonds) are the Italian rates in 2026.
+- **More than luck.** Paired block bootstrap of the Sharpe difference against equal weight, Holm correction, both halves of the period, double costs.
+
+## Portfolio file
 
 ```
-name,ticker,quantity,type,proxy,history_proxy,manual_price,include
-Vanguard FTSE All-World Acc,VWCE.MI,50,etf,,,,True
+name,ticker,quantity,type,avg_cost,proxy,history_proxy,manual_price,include
+Vanguard FTSE All-World Acc,VWCE.MI,50,etf,120.5,,,,True
 ```
 
-`type` is one of `stock`, `etf`, `bond`, `other`. CSVs with the Italian column names used by earlier versions still load.
+Only `ticker` and `quantity` are required. `type` is `stock`, `etf`, `bond` or `other`; for bonds the quantity is the nominal and prices are per 100. `proxy` stands in for an instrument that is not on Yahoo. Files from earlier versions, Italian column names included, still load.
 
-## Configuration
+## Secrets
 
-Secrets (Streamlit Cloud: Settings > Secrets, locally `.streamlit/secrets.toml`):
+Streamlit Cloud: Settings, then Secrets. Locally: `.streamlit/secrets.toml`.
 
 ```toml
 APP_PASSWORD = "..."
-PORTFOLIO_CSV = """
-name,ticker,quantity,type,proxy,history_proxy,manual_price,include
-...
-"""
-```
-
-Without `PORTFOLIO_CSV` the app starts from `example_portfolio.csv`.
-
-### Saved portfolios
-
-Locally they are saved in the `portafogli/` folder. On Streamlit Cloud the disk is not persistent, so they are stored on GitHub:
-
-```toml
-GITHUB_TOKEN = "github_pat_..."   # fine-grained, Contents: Read and write on that repo only
+# where portfolios are saved: Streamlit Cloud does not keep files
+GITHUB_TOKEN = "github_pat_..."   # fine-grained, Contents: read and write, on that repository only
 DATA_REPO = "user/repo"
-DATA_BRANCH = "data"              # optional; keeps saves off the branch Streamlit deploys from
+DATA_BRANCH = "data"              # keeps saves off the branch Streamlit deploys from
 ```
 
-## Run locally
+The password protects the app, not the repository. **If `DATA_REPO` is public, anyone can read the saved portfolios.**
+
+## Strategy lab
+
+`strategy_lab.py` is a separate app for testing published signals (momentum, reversal, low volatility and others). It keeps a permanent record of every configuration tried, hides the years after a fixed day, and can run a strategy on shuffled prices to see whether its edge is real. It is not linked from Portfolio Manager and is meant to move to Algohns.
+
+## Development
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.txt pytest
 streamlit run streamlit_app.py
+streamlit run strategy_lab.py     # the lab
+pytest
 ```
 
-Not financial advice: results depend on estimates from past data.
+`engine.py` holds prices, estimates and optimisation; `analytics.py` everything built on them; `views/` one file per page. Typeface: Archivo, SIL Open Font License (`static/`).
+
+Not investment or tax advice.

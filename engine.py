@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
 import numpy as np
@@ -13,12 +14,14 @@ from sklearn.linear_model import RidgeCV
 
 PERIODS_PER_YEAR = 52  # weekly returns
 
-PORTFOLIO_COLUMNS = ["name", "ticker", "quantity", "type", "proxy", "history_proxy", "manual_price", "include"]
+# avg_cost: average purchase price in EUR per unit (bonds: per 100 nominal). Optional: used for gains and tax.
+PORTFOLIO_COLUMNS = ["name", "ticker", "quantity", "type", "avg_cost", "proxy", "history_proxy", "manual_price",
+                     "include"]
 TYPES = ["stock", "etf", "bond", "other"]
 
 # Italian column names and values used by earlier versions: old CSVs keep loading
 LEGACY_COLUMNS = {"nome": "name", "quantita": "quantity", "tipo": "type", "proxy_storia": "history_proxy",
-                  "prezzo_manuale": "manual_price", "includi": "include"}
+                  "prezzo_manuale": "manual_price", "includi": "include", "prezzo_carico": "avg_cost"}
 LEGACY_TYPES = {"azione": "stock", "azioni": "stock", "obbligazione": "bond", "obbligazioni": "bond",
                 "altro": "other"}
 
@@ -48,14 +51,15 @@ def clean_portfolio(df: pd.DataFrame) -> pd.DataFrame:
     for c in PORTFOLIO_COLUMNS:
         if c not in df.columns:
             df[c] = np.nan
-    df = df[PORTFOLIO_COLUMNS]
+    df = df[PORTFOLIO_COLUMNS].copy()
     for c in ["name", "ticker", "type", "proxy", "history_proxy"]:
         df[c] = df[c].astype(object).where(df[c].notna(), "").astype(str).str.strip()
     df["ticker"] = df["ticker"].str.upper()
     df["proxy"] = df["proxy"].str.upper()
     df["history_proxy"] = df["history_proxy"].str.upper().replace("NAN", "")
     df["quantity"] = pd.to_numeric(df["quantity"], errors="coerce").fillna(0.0).astype(float)
-    df["manual_price"] = pd.to_numeric(df["manual_price"], errors="coerce").astype(float)
+    for c in ["manual_price", "avg_cost"]:
+        df[c] = pd.to_numeric(df[c], errors="coerce").astype(float)
     inc = df["include"].astype(object)
     df["include"] = ~inc.astype(str).str.strip().str.lower().isin(["0", "false", "no", "n", "nan", ""])
     df.loc[inc.isna(), "include"] = True
@@ -75,16 +79,54 @@ def guess_currency(ticker: str) -> str:
     return "USD"
 
 
-def get_currencies(tickers: list[str]) -> dict[str, str]:
-    out = {}
-    for t in tickers:
-        ccy = None
-        try:
-            ccy = yf.Ticker(t).fast_info.get("currency")
-        except Exception:
-            ccy = None
-        out[t] = ccy or guess_currency(t)
-    return out
+def _quote(ticker: str) -> dict:
+    """Last traded price with its time and currency, from the metadata of Yahoo's chart data."""
+    try:
+        t = yf.Ticker(ticker)
+        t.history(period="5d", auto_adjust=False)
+        m = t.history_metadata or {}
+        when = m.get("regularMarketTime")
+        when = pd.Timestamp(when, unit="s", tz="UTC") if isinstance(when, (int, float)) else pd.Timestamp(when)
+        when = when.tz_localize("UTC") if when.tzinfo is None else when
+        return {"price": m.get("regularMarketPrice"), "time": when, "tz": m.get("exchangeTimezoneName") or "UTC",
+                "currency": m.get("currency")}
+    except Exception:
+        return {}
+
+
+def get_quotes(tickers: list[str]) -> dict[str, dict]:
+    if not tickers:
+        return {}
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        return dict(zip(tickers, ex.map(_quote, tickers)))
+
+
+def apply_quotes(close: pd.DataFrame, adj: pd.DataFrame, quotes: dict[str, dict]):
+    """Complete the daily bars with the last traded price, and record when each price was made.
+
+    Yahoo often leaves today's daily bar empty for some exchanges while the last trade is already
+    known, and for a few funds the last trade is older than the daily bars. The more recent of the
+    two wins, and its time is kept so the app can show it next to the price."""
+    close, adj, info = close.copy(), adj.copy(), {}
+    for t in close.columns:
+        s = close[t].dropna()
+        bar_day = s.index[-1]
+        info[t] = {"price": float(s.iloc[-1]), "time": pd.Timestamp(bar_day), "exact": False}
+        q = quotes.get(t) or {}
+        px, when = q.get("price"), q.get("time")
+        if px is None or when is None or pd.isna(when) or not np.isfinite(px) or px <= 0:
+            continue
+        day = pd.Timestamp(when.tz_convert(q["tz"]).date())
+        if day < bar_day:
+            continue
+        info[t] = {"price": float(px), "time": when, "exact": True}
+        if day not in close.index:
+            close.loc[day] = np.nan
+            adj.loc[day] = np.nan
+        if pd.isna(close.at[day, t]):
+            close.at[day, t] = px
+            adj.at[day, t] = px * float(adj[t].dropna().iloc[-1]) / float(s.iloc[-1])
+    return close.sort_index(), adj.sort_index(), info
 
 
 def _download(tickers: list[str], start: str) -> pd.DataFrame:
@@ -140,7 +182,9 @@ def download_prices(tickers: list[str], start: str = "2015-01-01") -> dict:
     close, adj = close[ok].sort_index().copy(), adj[ok].sort_index().copy()
     close, adj, splits = fix_splits(close, adj)
 
-    ccys = get_currencies(ok)
+    quotes = get_quotes(ok)
+    ccys = {t: (quotes.get(t) or {}).get("currency") or guess_currency(t) for t in ok}
+    close, adj, quote_info = apply_quotes(close, adj, quotes)
     # subunits: Yahoo quotes some exchanges in cents (London, Tel Aviv, Johannesburg)
     def base_of(c):
         return SUBUNITS.get(c, (str(c).upper(), 1.0))
@@ -168,11 +212,11 @@ def download_prices(tickers: list[str], start: str = "2015-01-01") -> dict:
             close_eur[t] = close[t] / k
             adj_eur[t] = adj[t] / k
     keep = [t for t in ok if t not in failed]
-    volume = volume.reindex(index=close.index, columns=keep)  # shares traded (used by the Strategy tab)
+    volume = volume.reindex(index=close.index, columns=keep)  # shares traded (used by the strategy lab)
     return {
         "close_eur": close_eur[keep], "adj_eur": adj_eur[keep], "close_local": close[keep], "volume": volume,
         "currency": {t: ccys[t] for t in keep}, "failed": sorted(set(failed)), "splits": splits,
-        "updated": pd.Timestamp.now(tz="Europe/London").strftime("%d %b %Y %H:%M"),
+        "quotes": {t: quote_info[t] for t in keep}, "downloaded": pd.Timestamp.now(tz="UTC"),
     }
 
 
@@ -189,21 +233,36 @@ def search_ticker(query: str) -> pd.DataFrame:
 
 # --------------------------------------------------------------------------- valuation
 def valuation(pf: pd.DataFrame, data: dict) -> pd.DataFrame:
-    last = data["close_eur"].ffill().iloc[-1] if not data["close_eur"].empty else pd.Series(dtype=float)
+    """Value every holding and say where its price comes from and when it was made.
+
+    day_ret is the change against the previous close, only for prices made in the latest session:
+    a price from an earlier day has not moved today as far as we know."""
+    close = data["close_eur"]
+    last_day = close.dropna(how="all").index.max() if not close.empty else None
     rows = []
     for _, r in pf.iterrows():
+        px, src, when, exact, day_ret = np.nan, "missing", pd.NaT, False, np.nan
+        s = close[r["ticker"]].dropna() if r["ticker"] in close.columns else pd.Series(dtype=float)
         if pd.notna(r["manual_price"]):
             px, src = r["manual_price"], "manual"
-        elif r["ticker"] in last.index:
-            px, src = last[r["ticker"]], "Yahoo"
-        else:
-            px, src = np.nan, "missing"
+        elif not s.empty:
+            px, src = float(s.iloc[-1]), "Yahoo"
+            q = data.get("quotes", {}).get(r["ticker"], {})
+            when, exact = q.get("time", s.index[-1]), q.get("exact", False)
+            if s.index[-1] == last_day and len(s) > 1:
+                day_ret = float(s.iloc[-1] / s.iloc[-2] - 1)
         mult = 0.01 if r["type"] == "bond" else 1.0  # bonds: price per 100 nominal
-        rows.append({**r.to_dict(), "price_eur": px, "price_source": src,
-                     "value_eur": r["quantity"] * px * mult})
-    v = pd.DataFrame(rows, columns=list(pf.columns) + ["price_eur", "price_source", "value_eur"])
+        value = r["quantity"] * px * mult
+        cost = r["quantity"] * r["avg_cost"] * mult
+        rows.append({**r.to_dict(), "price_eur": px, "price_source": src, "price_time": when, "time_exact": exact,
+                     "price_day": s.index[-1] if src == "Yahoo" else pd.NaT, "day_ret": day_ret,
+                     "value_eur": value, "gain_eur": value - cost, "gain_pct": px / r["avg_cost"] - 1
+                     if pd.notna(r["avg_cost"]) and r["avg_cost"] > 0 else np.nan})
+    v = pd.DataFrame(rows, columns=list(pf.columns) + ["price_eur", "price_source", "price_time", "time_exact",
+                                                       "price_day", "day_ret", "value_eur", "gain_eur", "gain_pct"])
     tot = v["value_eur"].sum(skipna=True)
     v["weight"] = v["value_eur"] / tot if tot else np.nan
+    v["day_eur"] = v["value_eur"] * v["day_ret"] / (1 + v["day_ret"])
     return v
 
 
@@ -240,10 +299,16 @@ def _backfill(y: pd.Series, X: pd.DataFrame, missing: pd.Index, seed: int = 7):
     return pd.Series(filled, index=missing), float(r2), dict(zip(X.columns, model.coef_))
 
 
+def weekly_prices(adj: pd.DataFrame | pd.Series):
+    """Friday prices, without the current week until it is over: a two-day "week" would distort the estimates."""
+    w = adj.resample("W-FRI").last()
+    return w.iloc[:-1] if len(w) and w.index[-1] > adj.index.max() else w
+
+
 def build_universe(val: pd.DataFrame, data: dict, years: float, short_mode: str = "reconstruct",
                    min_overlap: int = 26) -> Universe:
     adj = data["adj_eur"]
-    weekly_px = adj.resample("W-FRI").last()
+    weekly_px = weekly_prices(adj)
     end = weekly_px.index.max()
     start = end - pd.DateOffset(years=years)
     weekly = weekly_px.pct_change(fill_method=None).loc[start:].iloc[1:]
@@ -379,8 +444,6 @@ def metrics(w, mu, cov, rets: pd.DataFrame, rf, bench: pd.Series | None = None) 
     vol = float(np.sqrt(w @ cov @ w))
     er = float(w @ mu)
     sig = np.sqrt(np.diag(cov))
-    rc = w * (cov @ w) / (vol ** 2) if vol > 0 else np.zeros_like(w)
-    rcp = np.clip(rc, 1e-12, None); rcp = rcp / rcp.sum()
     port = rets.values @ w
     wealth = np.cumprod(1 + port)
     dd = wealth / np.maximum.accumulate(wealth) - 1
@@ -389,7 +452,10 @@ def metrics(w, mu, cov, rets: pd.DataFrame, rf, bench: pd.Series | None = None) 
         "Sharpe": (er - rf) / vol if vol > 0 else np.nan,
         "Diversification ratio": float(w @ sig / vol) if vol > 0 else np.nan,
         "Effective N holdings (1/Σw²)": float(1 / (w ** 2).sum()),
-        "Effective N risk sources": float(np.exp(-(rcp * np.log(rcp)).sum())),
+        # squared diversification ratio: how many uncorrelated bets would diversify as much
+        # (Choueifaty, Froidure & Reynier 2013). Unlike a count of risk contributions, it sees that
+        # two world funds are the same bet.
+        "Independent bets": float((w @ sig / vol) ** 2) if vol > 0 else np.nan,
         "Historical max drawdown": float(dd.min()) if len(dd) else np.nan,
         "Weekly VaR 95% (historical)": float(-np.percentile(port, 5)) if len(port) else np.nan,
     }
