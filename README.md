@@ -10,6 +10,7 @@ Streamlit app to follow a portfolio: what it is worth, how much risk it carries,
 | **Risk** | Volatility, bad week, independent bets, past crises replayed on today's holdings, correlations |
 | **Rebalance** | Five targets, how uncertain each one is, and orders in whole units with commissions and tax |
 | **Backtest** | The same methods out of sample, and whether the difference is more than luck |
+| **Strategy** | Six published signals (momentum, reversal, low volatility and others) on a list of stocks, and whether they survive the checks |
 
 ## How the numbers are made
 
@@ -44,16 +45,15 @@ DATA_BRANCH = "data"              # keeps saves off the branch Streamlit deploys
 
 The password protects the app, not the repository. **If `DATA_REPO` is public, anyone can read the saved portfolios.**
 
-## Strategy lab
+## Strategy page
 
-`strategy_lab.py` is a separate app for testing published signals (momentum, reversal, low volatility and others). It keeps a permanent record of every configuration tried, hides the years after a fixed day, and can run a strategy on shuffled prices to see whether its edge is real. It is not linked from Portfolio Manager and is meant to move to Algohns.
+A strategy is called promising only if its edge has a t of 3 or more, a Deflated Sharpe Ratio of at least 95% counting every attempt ever recorded, and shows up in both halves of the period. Then the years after a fixed day, hidden until that moment, can be opened once. Attempts are saved in `strategy_trials.json` next to the portfolios. "Try to prove it is fake" runs the strategy on shuffled prices. The lists are today's companies, so survivorship bias remains.
 
 ## Development
 
 ```bash
 pip install -r requirements.txt pytest
 streamlit run streamlit_app.py
-streamlit run strategy_lab.py     # the lab
 pytest
 ```
 

@@ -44,3 +44,37 @@ def test_whole_app_signs_in(monkeypatch):
     at.text_input[0].input("x").run()
     at.button[0].click().run()
     assert not at.exception, at.exception[0].value
+
+
+def lab(button):
+    import sys
+    from pathlib import Path
+    sys.path[:0] = [str(Path.cwd()), str(Path.cwd() / "tests")]
+    from conftest import make_data, make_pf
+
+    import context
+    import engine as E
+    from views import strategy
+
+    class Memory:
+        def read_json(self, name):
+            return {}
+
+        def write_json(self, name, obj):
+            assert obj["trials"]
+    names = tuple(strategy.US_LARGE[:30]) + ("SPY",)
+    E.download_prices = lambda t, s: make_data(n_days=4000, names=names, beta=(1.0,) * len(names))
+    strategy.load_data.clear()
+    strategy.render(context.Context("Test", make_pf(), lambda *a: None, "Europe/Rome", Memory(), bench_ticker="SPY"))
+
+
+@pytest.mark.parametrize("button,attempts", [("Run", 1), ("Compare all strategies", 6)])
+def test_strategy_page_runs_and_records(button, attempts, monkeypatch):
+    import engine as E
+    monkeypatch.setattr(E, "download_prices", E.download_prices)  # restored after the test
+    at = AppTest.from_function(lab, args=(button,), default_timeout=180).run()
+    assert not at.exception, at.exception[0].value
+    next(b for b in at.button if b.label == button).click().run()
+    assert not at.exception, at.exception[0].value
+    assert len(at.session_state["lab_log"]["trials"]) == attempts
+    assert any("Rejected" in m.value for m in at.markdown)  # made-up noise must not pass

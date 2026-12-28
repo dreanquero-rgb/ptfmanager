@@ -17,6 +17,7 @@ class Context:
     pf: pd.DataFrame
     set_pf: Callable
     tz: str
+    store: Any = None
     data: dict | None = None
     val: pd.DataFrame | None = None
     history: pd.Series | None = None

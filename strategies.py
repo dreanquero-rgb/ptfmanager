@@ -1,4 +1,4 @@
-"""Strategy library and backtest engine for the strategy lab.
+"""Strategy library and backtest engine for the Strategy page.
 
 Every strategy produces a score per asset and per day from data up to that day only
 (shift / rolling windows ending on the day). The backtest trades on the score of `lag` days

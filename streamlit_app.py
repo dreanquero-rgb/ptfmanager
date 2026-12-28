@@ -9,7 +9,7 @@ import context
 import engine as E
 import storage
 import ui
-from views import backtest, holdings, overview, performance, rebalance, risk
+from views import backtest, holdings, overview, performance, rebalance, risk, strategy
 
 ui.setup("Portfolio Manager")
 if not ui.signed_in("Portfolio Manager"):
@@ -121,7 +121,7 @@ with st.sidebar:
 
 # --------------------------------------------------------------------------- data
 pf = st.session_state.pf
-ctx = context.Context(st.session_state.pf_name, pf, set_pf, ui.timezone(), rf=opt["rf"], lo=opt["lohi"][0], hi=opt["lohi"][1],
+ctx = context.Context(st.session_state.pf_name, pf, set_pf, ui.timezone(), store, rf=opt["rf"], lo=opt["lohi"][0], hi=opt["lohi"][1],
               mu_method=opt["mu"], shrink=opt["shrink"], threshold=opt["threshold"], bench_ticker=opt["bench"])
 problem = None
 if not pf.empty:
@@ -139,7 +139,9 @@ if not pf.empty:
 # --------------------------------------------------------------------------- pages
 def page(module):
     def show():
-        if problem:
+        if module is strategy:  # has its own prices and does not depend on the portfolio
+            module.render(ctx)
+        elif problem:
             st.error(problem)
         elif ctx.val is None and module is not holdings:
             st.info("This portfolio is empty. Add the first holding on the Holdings page.")
@@ -157,4 +159,5 @@ st.navigation([
     st.Page(page(risk), title="Risk", url_path="risk", icon=":material/balance:"),
     st.Page(page(rebalance), title="Rebalance", url_path="rebalance", icon=":material/tune:"),
     st.Page(page(backtest), title="Backtest", url_path="backtest", icon=":material/history:"),
+    st.Page(page(strategy), title="Strategy", url_path="strategy", icon=":material/experiment:"),
 ], position="top").run()

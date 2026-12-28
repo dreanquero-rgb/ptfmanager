@@ -212,7 +212,7 @@ def download_prices(tickers: list[str], start: str = "2015-01-01") -> dict:
             close_eur[t] = close[t] / k
             adj_eur[t] = adj[t] / k
     keep = [t for t in ok if t not in failed]
-    volume = volume.reindex(index=close.index, columns=keep)  # shares traded (used by the strategy lab)
+    volume = volume.reindex(index=close.index, columns=keep)  # shares traded (used by the Strategy page)
     return {
         "close_eur": close_eur[keep], "adj_eur": adj_eur[keep], "close_local": close[keep], "volume": volume,
         "currency": {t: ccys[t] for t in keep}, "failed": sorted(set(failed)), "splits": splits,
