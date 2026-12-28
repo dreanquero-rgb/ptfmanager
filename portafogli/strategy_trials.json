@@ -1,6 +1,21 @@
 {
  "opened": {},
  "trials": {
+  "{\"cost_bp\": 10.0, \"holdout\": \"2024-01-01\", \"lag\": 1, \"lookback\": 252, \"q\": 0.2, \"rebalance\": 21, \"side\": \"long-only\", \"skip\": 21, \"strategy\": \"Momentum 12-1\", \"universe\": \"Europe large caps\", \"weighting\": \"equal\"}": {
+   "cost_bp": 10.0,
+   "first_run": "2026-12-28",
+   "holdout": "2024-01-01",
+   "lag": 1,
+   "lookback": 252,
+   "q": 0.2,
+   "rebalance": 21,
+   "side": "long-only",
+   "skip": 21,
+   "sr": -0.0033360515952227366,
+   "strategy": "Momentum 12-1",
+   "universe": "Europe large caps",
+   "weighting": "equal"
+  },
   "{\"cost_bp\": 10.0, \"holdout\": \"2024-01-01\", \"lag\": 1, \"lookback\": 252, \"q\": 0.2, \"rebalance\": 21, \"side\": \"long-short\", \"skip\": 21, \"strategy\": \"Momentum 12-1\", \"universe\": \"US large caps\", \"weighting\": \"equal\"}": {
    "cost_bp": 10.0,
    "first_run": "2026-12-28",
