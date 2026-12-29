@@ -3,5 +3,5 @@ portafoglio.csv
 __pycache__/
 *.pyc
 .venv/
-data/
+data/cache/
 portafogli/

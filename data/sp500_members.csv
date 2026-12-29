@@ -1,0 +1,1111 @@
+start,end,ticker,symbol,left,company
+1996-01-02,2016-11-01,AA,HWM,,Alcoa Inc.
+1996-01-02,,AAPL,AAPL,,Apple Inc.
+1996-01-02,2006-06-02,ABS,?ABS,acquired,Albertsons
+1996-01-02,,ABT,ABT,,Abbott Laboratories
+1996-01-02,2006-11-17,ACV,ACV,market cap,Alberto-Culver
+1996-01-02,,ADM,ADM,,Archer Daniels Midland
+1996-01-02,,ADP,ADP,,Automatic Data Processing
+1996-01-02,,ADSK,ADSK,,Autodesk
+1996-01-02,,AEP,AEP,,American Electric Power
+1996-01-02,2018-12-03,AET,?AET,acquired,Aetna
+1996-01-02,2015-03-23,AGN,?AGN,acquired,Allergan Inc.
+1996-01-02,2006-05-09,AHC,?HES,acquired,Amerada Hess
+1996-01-02,,AIG,AIG,,American International Group
+1996-01-02,,ALL,ALL,,Allstate
+1996-01-02,,AMAT,AMAT,,Applied Materials
+1996-01-02,2013-09-23,AMD,AMD,market cap,Advanced Micro Devices
+1996-01-02,,AMGN,AMGN,,Amgen
+1996-01-02,2006-10-02,ANDW,ANDW,market cap,Andrew Corporation
+1996-01-02,,APD,APD,,Air Products
+1996-01-02,2008-11-14,ASH,ASH,market cap,Ashland
+1996-01-02,2007-11-19,AT,?AT,acquired,Alltel
+1996-01-02,2015-03-23,AVP,AVP,market cap,Avon Products
+1996-01-02,,AVY,AVY,,Avery Dennison
+1996-01-02,,AXP,AXP,,American Express
+1996-01-02,,BA,BA,,Boeing
+1996-01-02,,BAC,BAC,,Bank of America
+1996-01-02,,BAX,BAX,,Baxter International
+1996-01-02,2008-06-23,BC,BC,market cap,Brunswick Corporation
+1996-01-02,2004-11-01,BCC,OMX,market cap,Boise Cascade
+1996-01-02,2018-01-03,BCR,?BCR,acquired,CR Bard
+1996-01-02,2010-03-15,BDK,?BDK,acquired,The Black & Decker Corporation
+1996-01-02,,BDX,BDX,,Becton Dickinson
+1996-01-02,,BF.B,BF-B,,Brown–Forman
+1996-01-02,2017-07-05,BHI,BKR,,Baker Hughes
+1996-01-02,2026-05-21,BK,BNY,,BNY
+1996-01-02,2022-05-10,BLL,BALL,,Ball Corporation
+1996-01-02,2007-01-04,BLS,?BLS,acquired,BellSouth
+1996-01-02,2007-07-12,BMET,?BMET,acquired,Biomet
+1996-01-02,2014-12-05,BMS,,market cap,Bemis Company
+1996-01-02,,BMY,BMY,,Bristol Myers Squibb
+1996-01-02,2010-02-16,BNI,?BNI,acquired,Burlington Northern Santa Fe
+1996-01-02,2007-10-29,BOL,?BOL,acquired,Bausch & Lomb
+1996-01-02,2006-04-03,BR,?BR,acquired,Burlington Resources
+1996-01-02,,BSX,BSX,,Boston Scientific
+1996-01-02,2008-11-19,BUD,?BUD,acquired,Anheuser-Busch
+1996-01-02,2018-11-06,CA,?CA,acquired,CA Technologies
+1996-01-02,2026-06-30,CAG,CAG,market cap,Conagra Brands
+1996-01-02,,CAT,CAT,,Caterpillar Inc.
+1996-01-02,2016-01-15,CB,,,Chubb Limited
+1996-01-02,2009-09-09,CBE,,domicile,Cooper Industries
+1996-01-02,2008-03-31,CC,CC,market cap,Circuit City
+1996-01-02,,CI,CI,,Cigna
+1996-01-02,2006-04-03,CIN,?CIN,acquired,Cinergy
+1996-01-02,,CL,CL,,Colgate-Palmolive
+1996-01-02,,CLX,CLX,,Clorox
+1996-01-02,2024-06-24,CMA,CMA,market cap,Comerica
+1996-01-02,2026-06-22,CPB,CPB,market cap,Campbell's
+1996-01-02,2004-12-20,CR,CR,market cap,Crane
+1996-01-02,2015-12-01,CSC,CSC,market cap,Computer Sciences
+1996-01-02,,CSCO,CSCO,,Cisco
+1996-01-02,,CSX,CSX,,CSX Corporation
+1996-01-02,2006-07-18,CTB,CTB,market cap,Cooper Tire & Rubber
+1996-01-02,2009-08-19,CTX,?CTX,acquired,Centex
+1996-01-02,,D,D,,Dominion Energy
+1996-01-02,2005-08-19,DAL,DAL,market cap,Delta Air Lines
+1996-01-02,2006-03-03,DCN,?DCN,bankruptcy,Dana Corporation
+1996-01-02,2017-09-01,DD,?DD,acquired,DuPont
+1996-01-02,2008-10-22,DDS,DDS,market cap,Dillard's
+1996-01-02,,DE,DE,,Deere & Company
+1996-01-02,,DIS,DIS,,Walt Disney Company (The)
+1996-01-02,2007-12-14,DJ,?DJ,acquired,Dow Jones & Company
+1996-01-02,2004-12-20,DLX,DLX,market cap,Deluxe
+1996-01-02,,DOV,DOV,,Dover Corporation
+1996-01-02,2017-09-01,DOW,DD,,The Dow Chemical Company
+1996-01-02,,DRI,DRI,,Darden Restaurants
+1996-01-02,,DTE,DTE,,DTE Energy
+1996-01-02,,DUK,DUK,,Duke Energy
+1996-01-02,2006-06-06,EC,?EC,acquired,Engelhard
+1996-01-02,,ECL,ECL,,Ecolab
+1996-01-02,,ED,ED,,Consolidated Edison
+1996-01-02,2010-12-20,EK,EK,market cap,Eastman Kodak
+1996-01-02,2025-11-04,EMN,EMN,market cap,Eastman Chemical Co.
+1996-01-02,,EMR,EMR,,Emerson Electric
+1996-01-02,,ETN,ETN,,Eaton Corporation
+1996-01-02,,ETR,ETR,,Entergy
+1996-01-02,,F,F,,Ford Motor Company
+1996-01-02,,FCX,FCX,,Freeport-McMoRan
+1996-01-02,2007-06-01,FD,M,market cap,Federated Department Stores
+1996-01-02,2007-09-25,FDC,?FDC,acquired,First Data
+1996-01-02,,FDX,FDX,,FedEx
+1996-01-02,2008-09-11,FNM,FNM,market cap,Fannie Mae
+1996-01-02,2005-08-15,FON,?S,acquired,Sprint Corporation
+1996-01-02,2010-06-23,FPL,NEE,,FPL Group
+1996-01-02,2008-09-11,FRE,FRE,market cap,Freddie Mac
+1996-01-02,2005-10-03,G,?G,acquired,The Gillette Company
+1996-01-02,2011-12-13,GAS,?GAS,acquired,Nicor
+1996-01-02,2015-06-29,GCI,TGNA,market cap,Gannett
+1996-01-02,,GD,GD,,General Dynamics
+1996-01-02,2006-10-02,GDW,?GDW,acquired,Golden West Financial
+1996-01-02,,GE,GE,,GE Aerospace
+1996-01-02,,GIS,GIS,,General Mills
+1996-01-02,2005-07-05,GLK,?GLK,acquired,Great Lakes Chemical
+1996-01-02,,GLW,GLW,,Corning Inc.
+1996-01-02,2009-06-03,GM,?GM,bankruptcy,General Motors
+1996-01-02,2005-12-20,GP,?GP,acquired,Georgia-Pacific
+1996-01-02,,GPC,GPC,,Genuine Parts Company
+1996-01-02,2022-02-03,GPS,GPS,market cap,Gap
+1996-01-02,2012-07-31,GR,?GR,acquired,Goodrich
+1996-01-02,2019-02-27,GT,GT,acquired,The Goodyear Tire & Rubber Company
+1996-01-02,,GWW,GWW,,W. W. Grainger
+1996-01-02,,HAL,HAL,,Halliburton
+1996-01-02,,HAS,HAS,,Hasbro
+1996-01-02,,HD,HD,,Home Depot (The)
+1996-01-02,2008-01-29,HET,?HET,acquired,Harrah's Entertainment
+1996-01-02,,HIG,HIG,,Hartford (The)
+1996-01-02,2007-10-25,HLT,?HLT,acquired,Hilton Hotels
+1996-01-02,2013-06-07,HNZ,?HNZ,acquired,H. J. Heinz
+1996-01-02,,HON,HON,,Honeywell Technologies
+1996-01-02,2008-11-14,HPC,?HPC,acquired,Hercules
+1996-01-02,2020-09-21,HRB,HRB,market cap,H&R Block
+1996-01-02,,HSY,HSY,,Hershey Company (The)
+1996-01-02,,HUM,HUM,,Humana
+1996-01-02,,IBM,IBM,,IBM
+1996-01-02,,IFF,IFF,,International Flavors & Fragrances
+1996-01-02,,INTC,INTC,,Intel
+1996-01-02,,IP,IP,,International Paper
+1996-01-02,2025-11-28,IPG,?IPG,acquired,Interpublic Group
+1996-01-02,2009-07-01,IR,TT,domicile,Ingersoll-Rand
+1996-01-02,,ITW,ITW,,Illinois Tool Works
+1996-01-02,,JCI,JCI,,Johnson Controls
+1996-01-02,2013-12-02,JCP,JCP,market cap,J. C. Penney
+1996-01-02,,JNJ,JNJ,,Johnson & Johnson
+1996-01-02,2006-04-03,JP,?JP,acquired,Jefferson-Pilot
+1996-01-02,,JPM,JPM,,JPMorgan Chase
+1996-01-02,2025-12-11,K,?K,acquired,Kellanova
+1996-01-02,2009-12-21,KBH,KBH,market cap,KB Home
+1996-01-02,,KEY,KEY,,KeyCorp
+1996-01-02,,KMB,KMB,,Kimberly-Clark
+1996-01-02,2006-08-11,KMG,?KMG,acquired,Kerr-McGee
+1996-01-02,,KO,KO,,Coca-Cola Company (The)
+1996-01-02,,KR,KR,,Kroger
+1996-01-02,2006-01-03,KRB,?KRB,acquired,MBNA
+1996-01-02,2006-06-28,KRI,?KRI,acquired,Knight Ridder
+1996-01-02,2008-12-02,LIZ,LIZ,market cap,Liz Claiborne
+1996-01-02,,LLY,LLY,,Lilly (Eli)
+1996-01-02,,LMT,LMT,,Lockheed Martin
+1996-01-02,2023-09-18,LNC,LNC,market cap,Lincoln National Corporation
+1996-01-02,,LOW,LOW,,Lowe's
+1996-01-02,2006-11-10,LPX,LPX,market cap,Louisiana-Pacific
+1996-01-02,2014-05-08,LSI,?LSI,acquired,LSI Corporation
+1996-01-02,2013-12-02,LTD,BBWI,market cap,L Brands
+1996-01-02,2008-06-23,LTR,L,,Loews Corporation
+1996-01-02,,LUV,LUV,,Southwest Airlines
+1996-01-02,,MAR,MAR,,Marriott International
+1996-01-02,,MAS,MAS,,Masco
+1996-01-02,2019-06-07,MAT,MAT,market cap,Mattel
+1996-01-02,2005-08-30,MAY,?MAY,acquired,The May Department Stores Company
+1996-01-02,,MCD,MCD,,McDonald's
+1996-01-02,2011-01-04,MDP,MDP,market cap,Meredith Corporation
+1996-01-02,,MDT,MDT,,Medtronic
+1996-01-02,2007-07-02,MEL,?MEL,acquired,Mellon Financial
+1996-01-02,2009-01-02,MER,?MER,acquired,Merrill Lynch
+1996-01-02,2013-05-14,MHP,SPGI,,McGraw-Hill
+1996-01-02,2010-07-15,MIL,?MIL,acquired,Millipore
+1996-01-02,2026-01-14,MMC,MRSH,,Marsh McLennan
+1996-01-02,,MMM,MMM,,3M
+1996-01-02,,MO,MO,,Altria
+1996-01-02,2011-01-04,MOT,MSI,,Motorola
+1996-01-02,,MRK,MRK,,Merck & Co.
+1996-01-02,2024-11-26,MRO,?MRO,acquired,Marathon Oil
+1996-01-02,,MSFT,MSFT,,Microsoft
+1996-01-02,,MU,MU,,Micron Technology
+1996-01-02,2006-04-03,MYG,?MYG,acquired,Maytag
+1996-01-02,2006-12-20,NAV,NAV,market cap,Navistar International
+1996-01-02,2009-01-02,NCC,?NCC,acquired,National City Corporation
+1996-01-02,,NEM,NEM,,Newmont
+1996-01-02,,NKE,NKE,,"Nike, Inc."
+1996-01-02,,NOC,NOC,,Northrop Grumman
+1996-01-02,2011-04-28,NOVL,?NOVL,acquired,Novell
+1996-01-02,,NSC,NSC,,Norfolk Southern
+1996-01-02,2011-09-26,NSM,?NSM,acquired,National Semiconductor
+1996-01-02,,NUE,NUE,,Nucor
+1996-01-02,2023-09-18,NWL,NWL,market cap,Newell Brands
+1996-01-02,2010-12-20,NYT,NYT,market cap,The New York Times Company
+1996-01-02,2004-07-01,ONE,?ONE,acquired,Bank One
+1996-01-02,,ORCL,ORCL,,Oracle Corporation
+1996-01-02,,OXY,OXY,,Occidental Petroleum
+1996-01-02,2017-03-01,PBI,PBI,market cap,Pitney Bowes
+1996-01-02,,PCAR,PCAR,,Paccar
+1996-01-02,2019-01-18,PCG,PCG,bankruptcy,Pacific Gas & Electric Company
+1996-01-02,2007-03-20,PD,?PD,acquired,Phelps Dodge
+1996-01-02,,PEG,PEG,,Public Service Enterprise Group
+1996-01-02,,PEP,PEP,,PepsiCo
+1996-01-02,,PFE,PFE,,Pfizer
+1996-01-02,,PG,PG,,Procter & Gamble
+1996-01-02,2007-02-22,PGL,?PGL,acquired,Peoples Energy
+1996-01-02,,PH,PH,,Parker Hannifin
+1996-01-02,,PHM,PHM,,PulteGroup
+1996-01-02,2015-08-31,PLL,?PLL,acquired,Pall Corporation
+1996-01-02,,PNC,PNC,,PNC Financial Services
+1996-01-02,,PPG,PPG,,PPG Industries
+1996-01-02,,PPL,PPL,,PPL Corporation
+1996-01-02,2005-10-03,PVN,?PVN,acquired,Providian Financial
+1996-01-02,2018-10-31,PX,?PX,acquired,Praxair
+1996-01-02,2017-06-19,R,R,market cap,Ryder System
+1996-01-02,2006-02-01,RBK,?RBK,acquired,Reebok International
+1996-01-02,2014-08-19,RDC,RDC,market cap,Rowan Companies
+1996-01-02,2009-04-02,ROH,?ROH,acquired,Rohm and Haas
+1996-01-02,,ROK,ROK,,Rockwell Automation
+1996-01-02,2012-12-12,RRD,RRD,market cap,R. R. Donnelley
+1996-01-02,2005-03-28,S,?S,acquired,"Sears, Roebuck and Co."
+1996-01-02,2006-11-30,SAFC,?SAF,acquired,Safeco
+1996-01-02,2005-12-01,SBC,T,,SBC Communications
+1996-01-02,2006-02-27,SFA,?SFA,acquired,Scientific-Atlanta
+1996-01-02,2009-11-04,SGP,?SGP,acquired,Schering-Plough
+1996-01-02,,SHW,SHW,,Sherwin-Williams
+1996-01-02,2015-11-19,SIAL,?SIAL,acquired,Sigma-Aldrich
+1996-01-02,,SLB,SLB,,Schlumberger
+1996-01-02,2012-06-29,SLE,SLE,market cap,Sara Lee
+1996-01-02,,SNA,SNA,,Snap-on
+1996-01-02,,SO,SO,,Southern Company
+1996-01-02,2004-04-02,SPC,TRV,,The St. Paul Companies
+1996-01-02,2019-12-09,STI,?STI,acquired,SunTrust Banks
+1996-01-02,2017-01-05,STJ,?STJ,acquired,St. Jude Medical
+1996-01-02,2012-10-05,SUN,?SUN,acquired,Sunoco
+1996-01-02,2007-08-27,SUNW,?JAVA,acquired,Sun Microsystems
+1996-01-02,2012-05-01,SVU,SVU,market cap,Supervalu
+1996-01-02,,SWK,SWK,,Stanley Black & Decker
+1996-01-02,,SYY,SYY,,Sysco
+1996-01-02,2005-11-21,T,?T,acquired,AT&T Corp.
+1996-01-02,2007-11-16,TEK,?TEK,acquired,Tektronix
+1996-01-02,2016-04-18,THC,THC,market cap,Tenet Healthcare
+1996-01-02,2007-12-31,TIN,TIN,market cap,Temple-Inland
+1996-01-02,,TJX,TJX,,TJX Companies
+1996-01-02,2011-12-21,TLAB,TLAB,market cap,Tellabs
+1996-01-02,2019-08-08,TMK,GL,,Torchmark
+1996-01-02,2004-08-03,TNB,TNB,market cap,Thomas & Betts
+1996-01-02,2005-07-22,TOY,?TOY,acquired,"Toys ""R"" Us"
+1996-01-02,2007-12-21,TRB,?TRB,acquired,Tribune Company
+1996-01-02,,TXN,TXN,,Texas Instruments
+1996-01-02,,TXT,TXT,,Textron
+1996-01-02,2007-10-10,TXU,?TXU,acquired,TXU Corporation
+1996-01-02,2009-03-17,TYC,,domicile,Tyco International
+1996-01-02,2005-08-11,UCL,?UCL,acquired,Unocal
+1996-01-02,2008-11-11,UIS,UIS,market cap,Unisys
+1996-01-02,,UNH,UNH,,UnitedHealth Group
+1996-01-02,2021-09-20,UNM,UNM,market cap,Unum
+1996-01-02,,UNP,UNP,,Union Pacific Corporation
+1996-01-02,2009-01-06,UST,?UST,acquired,UST Inc.
+1996-01-02,2020-04-03,UTX,RTX,,United Technologies
+1996-01-02,2024-04-03,VFC,VFC,market cap,VF Corporation
+1996-01-02,2011-12-01,VIA.B,?VIAB,acquired,Viacom
+1996-01-02,2014-12-31,WAG,?WBA,acquired,Walgreen Co.
+1996-01-02,2009-01-02,WB,?WB,acquired,Wachovia
+1996-01-02,2008-09-30,WEN,?WEN,acquired,Wendy's International
+1996-01-02,,WFC,WFC,,Wells Fargo
+1996-01-02,2024-03-18,WHR,WHR,market cap,Whirlpool Corporation
+1996-01-02,2004-12-03,WIN,WIN,market cap,Winn-Dixie Stores
+1996-01-02,,WMB,WMB,,Williams Companies
+1996-01-02,,WMT,WMT,,Walmart
+1996-01-02,2008-10-07,WWY,?WWY,acquired,Wm. Wrigley Jr. Company
+1996-01-02,,WY,WY,,Weyerhaeuser
+1996-01-02,2014-07-02,X,X,market cap,United States Steel
+1996-01-02,2021-03-22,XRX,XRX,market cap,Xerox
+1996-02-05,,EIX,EIX,,Edison International
+1996-03-08,,FITB,FITB,,Fifth Third Bancorp
+1996-03-28,2016-09-08,EMC,?EMC,acquired,EMC Corporation
+1996-04-23,2009-12-01,AOC,AON,,Aon Corporation
+1996-05-31,2004-03-25,TUP,TUP,market cap,Tupperware
+1996-07-19,2008-10-31,MTG,MTG,market cap,MGIC Investment
+1996-09-06,2013-10-29,DELL,?DELL,acquired,Dell Computer
+1996-10-01,2006-12-01,LU,?LU,acquired,Lucent Technologies
+1996-10-16,,CVS,CVS,,CVS Corporation
+1996-12-03,2009-12-21,MBI,MBI,market cap,MBIA
+1996-12-19,2006-04-24,GDT,?GDT,acquired,Guidant
+1997-01-02,,AZO,AZO,,AutoZone
+1997-01-02,,TMO,TMO,,Thermo Electron
+1997-01-29,,COST,COST,,Costco Companies
+1997-04-03,2007-01-03,PMTC,PMTC,market cap,Parametric Technology
+1997-05-06,,ADBE,ADBE,,Adobe Systems
+1997-05-27,,CAH,CAH,,Cardinal Health
+1997-06-02,2011-10-04,FO,?BEAM,acquired,Fortune Brands
+1997-06-02,2006-01-17,MWD,MS,,"Morgan Stanley, Dean Witter, Discover & Co."
+1997-06-02,2005-12-20,SCH,SCHW,,Charles Schwab
+1997-06-19,,EFX,EFX,,Equifax
+1997-07-28,,APA,APA,,Apache
+1997-07-28,2019-08-09,APC,?APC,acquired,Anadarko Petroleum
+1997-08-04,,PGR,PGR,,Progressive Corporation
+1997-08-06,,HBAN,HBAN,,Huntington Bancshares
+1997-08-18,,STT,STT,,State Street
+1997-09-02,2008-07-31,CCU,?CCU,acquired,Clear Channel Communications
+1997-09-15,,KLAC,KLAC,,KLA-Tencor
+1997-10-07,,YUM,YUM,,Tricon Global Restaurants
+1997-11-10,,FE,FE,,FirstEnergy
+1997-12-01,2008-01-02,SNV,SNV,market cap,Synovus Financial
+1997-12-18,2006-08-01,CD,CD,market cap,Cendant
+1997-12-18,,CINF,CINF,,Cincinnati Financial
+1997-12-24,,OMC,OMC,,Omnicom Group
+1998-01-02,,AEE,AEE,,Ameren
+1998-01-12,2008-09-17,LEH,?LEH,bankruptcy,Lehman Brothers
+1998-01-30,,NTRS,NTRS,,Northern Trust
+1998-02-11,2004-05-03,AM,AM,market cap,American Greetings
+1998-04-01,2005-08-15,NXTL,?NXTL,acquired,Nextel Communications
+1998-04-01,2023-12-18,SEE,SEE,market cap,Sealed Air
+1998-04-27,2006-08-01,GTW,GTW,market cap,Gateway 2000
+1998-04-29,,BEN,BEN,,Franklin Resources
+1998-06-29,,SRE,SRE,,Sempra Energy
+1998-07-01,2008-06-02,BSC,?BSC,acquired,Bear Stearns
+1998-07-01,,COF,COF,,Capital One Financial
+1998-07-01,2010-03-01,RX,?RX,acquired,IMS Health
+1998-07-01,2014-05-01,SLM,SLM,market cap,SLM Holding
+1998-07-16,2007-07-09,DG,?DG,acquired,Dollar General
+1998-07-17,2009-08-05,WMI,WM,,Waste Management
+1998-08-11,2008-08-27,EDS,?EDS,acquired,Electronic Data Systems
+1998-08-14,2020-09-21,KSS,KSS,market cap,Kohl's
+1998-09-28,2007-11-09,HCR,?HCR,acquired,HCR Manor Care
+1998-10-01,,PAYX,PAYX,,Paychex
+1998-10-01,2004-07-01,UPC,?UPC,acquired,Union Planters
+1998-10-02,2026-12-02,AES,?AES,acquired,AES Corporation
+1998-10-02,2004-12-29,PSFT,?PSFT,acquired,PeopleSoft
+1998-10-07,2017-09-18,SPLS,?SPLS,acquired,Staples
+1998-10-08,2016-05-31,CCE,?CCE,acquired,Coca-Cola Enterprises
+1998-11-13,2015-01-27,SWY,?SWY,acquired,Safeway
+1998-11-18,,DHR,DHR,,Danaher
+1998-11-24,2004-04-23,PCS,?PCS,acquired,Sprint PCS Group
+1998-12-04,,C,C,,Citigroup
+1998-12-09,2008-09-30,WM,?WM,bankruptcy,Washington Mutual
+1998-12-22,,CCL,CCL,,Carnival
+1998-12-31,2007-10-02,SLR,?SLR,acquired,Solectron
+1999-01-04,2012-01-03,CPWR,,market cap,Compuware
+1999-01-13,2019-12-09,BBT,TFC,,BB&T Corporation
+1999-01-13,,MCK,MCK,,McKesson HBOC
+1999-03-01,2004-11-01,SOTR,?SOTR,acquired,SouthTrust
+1999-03-10,2006-11-06,ASO,?ASO,acquired,AmSouth Bancorporation
+1999-03-11,2005-02-09,RKY,TAP,market cap,Adolph Coors Company
+1999-03-25,2020-09-18,CTL,LUMN,market cap,CenturyTel
+1999-04-12,2013-01-24,WPI,?AGN,acquired,Watson Pharmaceuticals
+1999-04-30,2012-03-14,CEG,?CEG,acquired,Constellation Energy Group
+1999-05-03,,CMS,CMS,,CMS Energy
+1999-05-28,,AFL,AFL,,AFLAC
+1999-05-28,2005-10-11,DPH,?DPH,bankruptcy,Delphi Automotive Systems
+1999-06-09,2014-12-03,WLP,ELV,,WellPoint Health Networks
+1999-06-10,2020-06-22,JWN,JWN,market cap,Nordstrom
+1999-06-24,2010-12-20,ODP,ODP,market cap,Office Depot
+1999-06-25,,NTAP,NTAP,,Network Appliance
+1999-06-30,,BBY,BBY,,Best Buy
+1999-07-01,,VMC,VMC,,Vulcan Materials
+1999-07-22,,QCOM,QCOM,,Qualcomm
+1999-08-02,2007-07-02,ADCT,ADCT,market cap,ADC Telecommunications
+1999-08-02,2008-12-05,AW,?AW,acquired,Allied Waste Industries
+1999-08-13,2012-10-01,LXK,LXK,market cap,Lexmark International
+1999-10-01,2017-07-26,BBBY,BBBY,market cap,Bed Bath & Beyond
+1999-10-04,,PNW,PNW,,Pinnacle West Capital
+1999-10-12,,ADI,ADI,,Analog Devices
+1999-10-13,,TROW,TROW,,T. Rowe Price Associates
+1999-10-18,2021-12-20,LEG,LEG,market cap,Leggett & Platt
+1999-10-26,2023-05-16,PKI,RVTY,,PerkinElmer
+1999-10-27,2007-02-01,CMVT,CMVT,market cap,Comverse Technology
+1999-11-05,2010-11-17,PTV,?PTV,acquired,Pactiv
+1999-11-08,2022-02-15,XLNX,?XLNX,acquired,Xilinx
+1999-11-15,2013-12-23,TER,TER,market cap,Teradyne
+1999-11-22,2004-04-01,FBF,?FBF,acquired,FleetBoston Financial
+1999-11-29,2015-07-02,ATI,ATI,market cap,Allegheny Technologies
+1999-12-01,2022-10-03,CTXS,?CTXS,acquired,Citrix Systems
+1999-12-01,2013-12-10,MOLX,?MOLX,acquired,Molex
+1999-12-01,,XOM,XOM,,Exxon Mobil
+1999-12-08,2017-06-19,YHOO,?YHOO,acquired,Yahoo!
+1999-12-31,2008-12-19,RIG,RIG,domicile,Transocean Sedco Forex
+2000-01-04,2007-10-01,NCR,NCR,market cap,NCR
+2000-01-31,2006-08-15,HDI,HOG,market cap,Harley-Davidson
+2000-01-31,,TGT,TGT,,Target Corporation
+2000-03-16,2007-04-02,TSG,?TSG,acquired,Sabre Holdings
+2000-04-03,2017-03-13,LLTC,?LLTC,acquired,Linear Technology
+2000-04-03,2005-07-05,VRTS,?VRTS,acquired,Veritas Software
+2000-04-18,2015-12-29,ALTR,?ALTR,acquired,Altera
+2000-04-19,2004-12-20,WOR,WOR,market cap,Worthington Industries
+2000-05-05,2006-02-01,SEBL,?SEBL,acquired,Siebel Systems
+2000-05-10,2007-09-27,MXIM,MXIM,market cap,Maxim Integrated Products
+2000-05-30,2006-11-20,HCA,?HCA,acquired,HCA - The Healthcare Company
+2000-05-31,2011-07-01,RSH,RSH,market cap,RadioShack
+2000-06-01,2007-02-15,APCC,?APCC,acquired,American Power Conversion
+2000-06-05,,A,A,,Agilent Technologies
+2000-06-08,,SBUX,SBUX,,Starbucks
+2000-06-13,2009-12-21,CVG,CVG,market cap,Convergys
+2000-06-16,2007-06-01,MEDI,?MEDI,acquired,MedImmune
+2000-06-19,2004-09-01,CF,?CF,acquired,Charter One Financial
+2000-06-19,2012-06-05,NVLS,?NVLS,acquired,Novellus Systems
+2000-06-21,2007-07-02,SANM,SANM,market cap,Sanmina
+2000-06-21,2021-01-07,TIF,?TIF,acquired,Tiffany & Co.
+2000-06-29,2006-01-04,MERQ,MERQ,market cap,Mercury Interactive
+2000-06-29,2006-01-03,VC,VC,market cap,Visteon
+2000-07-03,2016-02-01,BRCM,?BRCM,acquired,Broadcom
+2000-07-03,,VZ,VZ,,Verizon Communications
+2000-07-06,2011-04-01,Q,?Q,acquired,Qwest Communications
+2000-07-27,2013-12-23,JDSU,JDSU,market cap,JDS Uniphase
+2000-08-21,2007-08-27,KSE,?KSE,acquired,KeySpan
+2000-08-21,,XEL,XEL,,Xcel Energy
+2000-08-30,,DVN,DVN,,Devon Energy
+2000-09-05,2011-11-01,ITT,ITT,market cap,ITT Industries
+2000-10-02,2007-10-26,AV,?AV,acquired,Avaya
+2000-10-03,2009-12-21,DYN,DYN,market cap,Dynegy
+2000-10-03,2010-12-20,KG,?KG,acquired,King Pharmaceuticals
+2000-10-03,,MCO,MCO,,Moody's
+2000-10-18,2015-03-23,NBR,NBR,market cap,Nabors Industries
+2000-10-23,,EXC,EXC,,Exelon
+2000-10-23,2005-03-14,PWER,PWER,market cap,Power-One
+2000-11-02,,EOG,EOG,,EOG Resources
+2000-11-02,,NI,NI,,NiSource
+2000-11-17,2016-09-23,HOT,?HOT,acquired,Starwood Hotels & Resorts
+2000-11-22,2014-07-01,FRX,?FRX,acquired,Forest Laboratories
+2000-11-24,2006-04-20,CHIR,?CHIR,acquired,Chiron
+2000-11-30,2008-11-24,ABI,?ABI,acquired,Applied Biosystems Group (Applera)
+2000-12-01,2005-12-02,CPN,CPN,market cap,Calpine
+2000-12-05,2024-06-24,RHI,RHI,market cap,Robert Half International
+2000-12-11,2008-06-11,ABK,ABK,market cap,Ambac Financial Group
+2000-12-11,2011-02-28,AYE,?AYE,acquired,Allegheny Energy
+2000-12-11,,INTU,INTU,,Intuit
+2000-12-11,,MET,MET,,MetLife
+2000-12-11,2012-07-02,PGN,?PGN,acquired,Progress Energy
+2000-12-11,2007-01-10,SBL,?SBL,acquired,Symbol Technologies
+2000-12-12,2007-05-31,KMI,?KMI,acquired,Kinder Morgan
+2000-12-12,2011-01-18,QLGC,QLGC,market cap,QLogic
+2000-12-12,,SYK,SYK,,Stryker
+2000-12-22,2019-06-03,FLR,FLR,market cap,Fluor
+2001-01-02,2006-05-18,AMCC,AMCC,market cap,Applied Micro Circuits
+2001-01-16,2009-03-27,NE,,domicile,Noble Drilling
+2001-01-30,2014-11-05,JBL,JBL,market cap,Jabil Circuit
+2001-02-07,2007-03-29,UVN,?UVN,acquired,Univision Communications
+2001-02-27,2008-07-31,CZN,FTR,market cap,Citizens Communications
+2001-02-27,,USB,USB,,U.S. Bancorp
+2001-03-01,,CTAS,CTAS,,Cintas
+2001-03-13,2013-09-11,BMC,?BMC,acquired,BMC Software
+2001-04-02,2023-06-07,FISV,FISV,,Fiserv
+2001-05-14,2010-03-01,PBG,?PBG,acquired,Pepsi Bottling Group
+2001-05-15,2020-04-06,RTN,?RTN,acquired,Raytheon Company
+2001-05-16,2006-08-18,BLI,BIG,market cap,Big Lots
+2001-06-25,2024-03-18,ZION,ZION,market cap,Zions Bancorporation
+2001-06-29,2004-04-29,JHF,?JHF,acquired,John Hancock Financial Services
+2001-07-02,2018-12-03,COL,?COL,acquired,Rockwell Collins
+2001-07-09,2004-10-27,AWE,?AWE,acquired,AT&T Wireless Services
+2001-08-03,2007-07-02,PMCS,PMCS,market cap,PMC-Sierra
+2001-08-06,2015-07-09,FDO,?FDO,acquired,Family Dollar Stores
+2001-08-07,2015-06-29,ZMH,ZBH,,Zimmer Holdings
+2001-08-30,2023-08-30,ABC,COR,,AmerisourceBergen
+2001-08-30,2009-12-21,CIEN,CIEN,market cap,Ciena
+2001-09-04,2014-06-23,IGT,IGT,market cap,International Game Technology
+2001-09-04,2018-09-17,XL,?XL,acquired,XL Capital
+2001-10-10,,CVX,CVX,,ChevronTexaco
+2001-10-10,2007-02-12,EOP,?EOP,acquired,Equity Office Properties
+2001-10-10,2016-07-01,TE,?TE,acquired,TECO Energy
+2001-11-07,2007-03-02,HMA,HMA,market cap,Health Management Associates
+2001-11-30,,NVDA,NVDA,,Nvidia
+2001-12-03,2026-08-18,EQR,,,Equity Residential
+2001-12-14,2011-04-04,GENZ,?GENZ,acquired,Genzyme
+2001-12-17,2009-03-04,JNY,JNY,market cap,Jones Apparel Group
+2001-12-31,2012-05-25,EP,?EP,acquired,El Paso Corporation
+2002-01-02,,WAT,WAT,,Waters Corporation
+2002-01-17,2016-02-22,PCL,?PCL,acquired,Plum Creek Timber
+2002-01-30,2008-07-18,ACE,CB,domicile,ACE Limited
+2002-01-30,2015-07-02,MWV,,,MeadWestvaco
+2002-02-11,2011-07-06,MI,?MI,acquired,Marshall & Ilsley
+2002-03-11,2009-10-16,WYE,?WYE,acquired,Wyeth
+2002-05-03,,RF,RF,,Regions Financial
+2002-05-06,2004-04-21,FTN,FHN,market cap,First Tennessee National
+2002-05-06,,HPQ,HPQ,,Hewlett-Packard
+2002-05-13,2007-11-28,ASD,?TT,acquired,American Standard Companies
+2002-05-15,2013-07-01,APOL,APOL,market cap,Apollo Group
+2002-05-15,2010-04-29,BJS,?BJS,acquired,BJ Services
+2002-06-26,,SPG,SPG,,Simon Property Group
+2002-07-17,2006-12-01,NFB,?NFB,acquired,North Fork Bancorporation
+2002-07-22,,EBAY,EBAY,,eBay
+2002-07-22,2011-12-20,ERTS,?EA,acquired,Electronic Arts
+2002-07-22,,GS,GS,,Goldman Sachs Group
+2002-07-22,,PFG,PFG,,Principal Financial Group
+2002-07-22,,PRU,PRU,,Prudential Financial
+2002-07-22,2005-08-12,SDS,?SDS,acquired,SunGard Data Systems
+2002-07-22,,UPS,UPS,,United Parcel Service
+2002-07-25,2004-12-01,ATH,WLP,,Anthem
+2002-08-14,2018-06-07,MON,?MON,acquired,Monsanto
+2002-08-21,2004-04-02,TAP.B,?TAP-B,acquired,Travelers Property Casualty (Class B)
+2002-09-03,,COP,COP,,ConocoPhillips
+2002-09-04,2004-08-02,RJR,?RAI,acquired,R.J. Reynolds Tobacco Holdings
+2002-10-01,,CNP,CNP,,CenterPoint Energy
+2002-11-07,2004-02-27,CE,?CE,acquired,Concord EFS
+2002-11-13,2008-07-01,CFC,?CFC,acquired,Countrywide Financial
+2002-11-19,,CMCSA,CMCSA,,Comcast
+2002-12-12,,DGX,DGX,,Quest Diagnostics
+2003-01-02,2011-11-23,JNS,JNS,market cap,Janus Capital Group
+2003-02-24,2017-08-08,AN,AN,market cap,AutoNation
+2003-03-14,2020-12-21,AIV,AIV,spin-off,Apartment Investment and Management
+2003-03-21,,MKC,MKC,,McCormick & Company
+2003-03-31,2019-11-05,SYMC,GEN,,Symantec
+2003-04-16,2013-01-02,FII,FII,market cap,Federated Investors
+2003-05-01,2008-11-10,MNST,MWW,market cap,Monster Worldwide
+2003-07-17,,PLD,PLD,,ProLogis
+2003-08-20,2012-04-02,MHS,?MHS,acquired,Medco Health Solutions
+2003-09-26,2018-12-24,ESRX,?ESRX,acquired,Express Scripts
+2003-10-16,2018-06-20,TWX,?TWX,acquired,Time Warner
+2003-11-13,,BIIB,BIIB,,Biogen Idec
+2003-12-11,,CMI,CMI,,Cummins
+2004-02-27,,MTB,MTB,,M&T Bank
+2004-03-25,2007-03-23,CMX,?CMX,acquired,Caremark Rx
+2004-04-01,2006-12-27,ET,?ETFC,acquired,E*TRADE Financial
+2004-04-02,2010-02-08,ACS,?ACS,acquired,Affiliated Computer Services
+2004-04-02,2007-02-27,STA,TRV,,The St. Paul Travelers Companies
+2004-04-21,2013-06-24,FHN,FHN,market cap,First Horizon National
+2004-04-23,2020-11-17,MYL,VTRS,,Mylan Laboratories
+2004-04-29,,VLO,VLO,,Valero Energy
+2004-05-03,2015-09-03,HSP,?HSP,acquired,Hospira
+2004-07-01,,GILD,GILD,,Gilead Sciences
+2004-07-01,2009-01-30,SOV,?SOV,acquired,Sovereign Bancorp
+2004-08-02,2017-07-26,RAI,?RAI,acquired,Reynolds American
+2004-08-03,2006-11-10,FSH,?FSH,acquired,Fisher Scientific International
+2004-09-01,2017-10-31,COH,TPR,,Coach
+2004-10-27,2009-07-27,CIT,CIT,market cap,CIT Group
+2004-11-01,,LH,LH,,Laboratory Corp. of America
+2004-11-01,2008-06-23,OMX,OMX,market cap,OfficeMax
+2004-12-01,2019-07-01,LLL,?LLL,acquired,L-3 Communications
+2004-12-03,2006-12-04,FSL,?FSL,acquired,Freescale Semiconductor
+2004-12-20,2007-10-08,ASN,?ASN,acquired,Archstone-Smith Trust
+2004-12-20,2007-09-07,CBSS,?CBSS,acquired,Compass Bancshares
+2004-12-20,2008-12-29,NWS.A,NWSA,,News Corporation
+2004-12-29,2010-06-28,XTO,?XTO,acquired,XTO Energy
+2005-02-09,2026-09-21,TAP,TAP,market cap,Molson Coors Brewing Company
+2005-03-14,2021-09-20,NOV,NOV,market cap,National Oilwell Varco
+2005-03-28,2012-09-05,SHLD,SHLD,market cap,Sears Holdings
+2005-07-05,,DHI,DHI,,D.R. Horton
+2005-07-05,,STZ,STZ,,Constellation Brands
+2005-07-22,2009-02-26,WFT,,domicile,Weatherford International
+2005-08-11,,TSN,TSN,,Tyson Foods
+2005-08-12,2023-01-05,VNO,VNO,market cap,Vornado Realty Trust
+2005-08-15,2017-07-26,MUR,MUR,market cap,Murphy Oil
+2005-08-15,2013-07-09,S,?S,acquired,Sprint Nextel
+2005-08-19,,PSA,PSA,,Public Storage
+2005-08-30,2013-05-09,CVH,?CVH,acquired,Coventry Health Care
+2005-10-03,,AMP,AMP,,Ameriprise Financial
+2005-10-04,,LEN,LEN,,Lennar
+2005-10-11,2018-03-19,PDCO,PDCO,market cap,Patterson Companies
+2005-11-21,,AMZN,AMZN,,Amazon.com
+2005-12-01,,T,T,,AT&T Inc.
+2005-12-02,2015-11-18,GNW,GNW,market cap,Genworth Financial
+2005-12-20,,SCHW,SCHW,,The Charles Schwab Corporation
+2005-12-20,2008-07-01,SSP,SSP,market cap,The E.W. Scripps Company
+2006-01-03,2019-12-05,CBS,SKYD,,CBS Corporation
+2006-01-03,2011-05-06,WFMI,?WFM,acquired,Whole Foods Market
+2006-01-05,,EL,EL,,The Estee Lauder Companies
+2006-01-17,,MS,MS,,Morgan Stanley
+2006-02-01,2017-03-16,HAR,?HAR,acquired,Harman International Industries
+2006-02-01,,VRSN,VRSN,,VeriSign
+2006-02-27,2008-12-23,BRL,?BRL,acquired,Barr Pharmaceuticals
+2006-03-03,2018-03-19,CHK,CHK,market cap,Chesapeake Energy
+2006-04-03,,BXP,BXP,,Boston Properties
+2006-04-03,2013-05-24,DF,DF,market cap,Dean Foods
+2006-04-03,,GOOG,GOOG,,Google
+2006-04-03,,KIM,KIM,,Kimco Realty
+2006-04-20,2016-05-13,SNDK,?SNDK,acquired,SanDisk
+2006-04-24,2016-12-02,LM,LM,market cap,Legg Mason
+2006-05-09,2025-07-23,HES,?HES,acquired,Hess Corporation
+2006-05-18,2009-07-01,EQ,?EQ,acquired,Embarq
+2006-06-02,2025-07-09,JNPR,?JNPR,acquired,Juniper Networks
+2006-06-06,2008-03-31,CBH,?CBH,acquired,Commerce Bancorp
+2006-06-28,2016-03-04,CNX,CNX,market cap,CONSOL Energy
+2006-07-18,2015-04-07,WIN,WIN,market cap,Windstream
+2006-08-01,2007-04-10,H,?H,acquired,Realogy
+2006-08-01,2018-05-31,WYN,WYN,market cap,Wyndham Worldwide
+2006-08-11,,CME,CME,,Chicago Mercantile Exchange Holdings
+2006-08-15,2020-06-22,HOG,HOG,market cap,Harley-Davidson
+2006-08-18,2013-02-14,BIG,BIG,market cap,Big Lots
+2006-10-02,2010-08-27,SII,?SII,acquired,Smith International
+2006-10-02,2021-12-20,WU,WU,market cap,Western Union
+2006-11-06,2019-11-21,CELG,?CELG,acquired,Celgene
+2006-11-10,2018-03-19,CBG,CBRE,,CB Richard Ellis Group
+2006-11-10,,FIS,FIS,,Fidelity National Information Services
+2006-11-17,,CTSH,CTSH,,Cognizant Technology Solutions
+2006-11-20,2014-09-22,BTU,BTU,market cap,Peabody Energy
+2006-11-30,2008-09-23,SAF,?SAF,acquired,Safeco
+2006-12-01,2008-08-21,IACI,IACI,market cap,IAC/InterActiveCorp
+2006-12-01,2010-07-01,STR,STR,market cap,Questar
+2006-12-04,2015-07-29,DTV,?DTV,acquired,The DIRECTV Group
+2006-12-20,2008-11-06,TEX,TEX,market cap,Terex
+2006-12-27,2020-10-07,ETFC,?ETFC,acquired,E*TRADE Financial
+2007-01-03,2017-02-28,SE,?SE,acquired,Spectra Energy
+2007-01-04,2009-12-23,ESV,,domicile,ENSCO International
+2007-01-10,2026-08-18,AVB,VMRK,acquired,AvalonBay Communities
+2007-02-02,,RL,RL,,Polo Ralph Lauren
+2007-02-12,2021-04-20,VAR,?VAR,acquired,Varian Medical Systems
+2007-02-15,2015-11-03,HCBK,?HCBK,acquired,Hudson City Bancorp
+2007-02-22,2015-07-01,TEG,?TEG,acquired,Integrys Energy Group
+2007-02-27,,TRV,TRV,,The Travelers Companies
+2007-03-02,,CHRW,CHRW,,C.H. Robinson Worldwide
+2007-03-20,,HST,HST,,Host Hotels & Resorts
+2007-03-23,2009-03-30,DDR,DDR,market cap,Developers Diversified Realty
+2007-03-29,2013-12-23,ANF,ANF,market cap,Abercrombie & Fitch
+2007-04-02,2012-10-02,KFT,MDLZ,,Kraft Foods
+2007-04-10,,AIZ,AIZ,,Assurant
+2007-05-31,2011-12-19,WFR,WFR,market cap,MEMC Electronic Materials
+2007-06-01,2020-04-06,M,M,market cap,Macy's
+2007-06-01,2016-02-01,PCP,?PCP,acquired,Precision Castparts
+2007-07-02,2009-06-05,COV,,domicile,Covidien
+2007-07-02,2025-05-19,DFS,?DFS,acquired,Discover Financial Services
+2007-07-02,2008-11-13,GGP,GGP,market cap,General Growth Properties
+2007-07-02,2009-06-26,TEL,,domicile,Tyco Electronics
+2007-07-09,2009-03-04,ACAS,ACAS,market cap,American Capital
+2007-07-12,,AKAM,AKAM,,Akamai Technologies
+2007-08-27,2010-01-29,JAVA,?JAVA,acquired,Sun Microsystems
+2007-08-27,2018-05-24,LUK,JEF,market cap,Leucadia National
+2007-09-07,,MCHP,MCHP,,Microchip Technology
+2007-09-26,,ICE,ICE,,IntercontinentalExchange
+2007-09-27,2017-08-01,TSO,?ANDV,acquired,Tesoro
+2007-10-01,2017-06-19,TDC,TDC,market cap,Teradata
+2007-10-02,,EXPE,EXPE,,Expedia
+2007-10-08,2020-10-12,NBL,?NBL,acquired,Noble Energy
+2007-10-10,,EXPD,EXPD,,Expeditors International
+2007-10-25,2013-11-13,NYX,?NYX,acquired,NYSE Euronext
+2007-10-26,2019-12-10,JEC,J,,Jacobs Engineering Group
+2007-10-29,2012-12-24,TIE,?TIE,acquired,Titanium Metals
+2007-11-09,2016-03-30,POM,?POM,acquired,Pepco Holdings
+2007-11-16,2009-09-01,MTW,MTW,market cap,The Manitowoc Company
+2007-11-19,,AMT,AMT,,American Tower
+2007-11-28,2008-06-06,TT,?TT,acquired,Trane
+2007-12-14,2016-04-25,GME,GME,market cap,GameStop
+2007-12-21,2018-06-18,RRC,RRC,market cap,Range Resources
+2007-12-31,2013-11-29,WPO,GHC,market cap,The Washington Post Company
+2008-01-02,2019-09-23,TSS,?TSS,acquired,Total System Services
+2008-01-29,2016-04-04,CAM,?CAM,acquired,Cameron International
+2008-03-31,2019-11-05,HCP,DOC,,HCP Inc.
+2008-03-31,,PM,PM,,Philip Morris International
+2008-06-02,,ISRG,ISRG,,Intuitive Surgical
+2008-06-06,2017-04-04,SWN,SWN,market cap,Southwestern Energy
+2008-06-11,2015-06-12,LO,?LO,acquired,Lorillard
+2008-06-23,2021-10-04,COG,?CTRA,acquired,Cabot Oil & Gas
+2008-06-23,,L,L,,Loews Corporation
+2008-06-23,2011-06-02,MEE,?MEE,acquired,Massey Energy
+2008-07-01,2011-12-19,AKS,AKS,market cap,AK Steel
+2008-07-01,2018-03-07,SNI,?SNI,acquired,Scripps Networks Interactive
+2008-07-18,,MA,MA,,Mastercard
+2008-07-31,,DVA,DVA,,DaVita
+2008-07-31,2017-03-20,FTR,FTR,market cap,Frontier Communications
+2008-08-21,,IVZ,IVZ,,Invesco
+2008-08-27,,CF,CF,,CF Industries
+2008-09-15,,CRM,CRM,,Salesforce
+2008-09-15,,FAST,FAST,,Fastenal
+2008-09-22,2019-07-01,HRS,LHX,,Harris Corporation
+2008-09-24,2024-05-08,PXD,?PXD,acquired,Pioneer Natural Resources
+2008-09-30,,APH,APH,,Amphenol
+2008-10-02,2021-03-22,FLS,FLS,market cap,Flowserve
+2008-10-07,2018-07-02,DPS,?DPS,acquired,Dr Pepper Snapple Group
+2008-10-22,,NDAQ,NDAQ,,Nasdaq OMX Group
+2008-10-31,,WEC,WEC,,Wisconsin Energy
+2008-11-06,,SJM,SJM,,The J.M. Smucker Company
+2008-11-10,2011-12-19,MWW,MWW,market cap,Monster Worldwide
+2008-11-13,2022-04-04,PBCT,?PBCT,acquired,People's United Financial
+2008-11-14,,WYNN,WYNN,,Wynn Resorts
+2008-11-14,2024-04-03,XRAY,XRAY,market cap,Dentsply International
+2008-11-17,2011-10-14,CEPH,?CEPH,acquired,Cephalon
+2008-11-19,2018-12-03,SRCL,SRCL,market cap,Stericycle
+2008-11-24,2014-01-24,LIFE,?LIFE,acquired,Life Technologies
+2008-12-02,2017-04-05,DNB,DNB,market cap,Dun & Bradstreet
+2008-12-05,,RSG,RSG,,Republic Services
+2008-12-19,2018-11-13,EQT,EQT,spin-off,EQT Corporation
+2008-12-23,2011-03-01,MFE,?MFE,acquired,McAfee
+2008-12-29,,NWSA,NWSA,,News Corporation
+2009-01-02,2021-05-14,FLIR,?FLIR,acquired,FLIR Systems
+2009-01-02,2016-12-02,OI,OI,market cap,Owens-Illinois
+2009-01-02,2019-01-02,SCG,?SCG,acquired,SCANA
+2009-01-06,,IRM,IRM,,Iron Mountain
+2009-01-30,2018-02-28,HCN,WELL,,Health Care REIT
+2009-02-26,2016-10-03,DO,DO,market cap,Diamond Offshore Drilling
+2009-03-04,,HRL,HRL,,Hormel Foods
+2009-03-04,,VTR,VTR,,Ventas
+2009-03-17,2015-02-19,NU,ES,,Northeast Utilities
+2009-03-27,,ORLY,ORLY,,O'Reilly Automotive
+2009-03-30,2016-05-18,TWC,?TWC,acquired,Time Warner Cable
+2009-04-02,2015-03-23,DNR,DNR,market cap,Denbury Resources
+2009-06-05,2021-02-12,FTI,FTI,spin-off,FMC Technologies
+2009-06-09,2012-10-01,DV,DV,market cap,DeVry
+2009-06-30,2013-05-01,PCS,?PCS,acquired,MetroPCS Communications
+2009-07-01,,PWR,PWR,,Quanta Services
+2009-07-01,,WDC,WDC,,Western Digital
+2009-07-27,2019-07-15,RHT,?RHT,acquired,Red Hat
+2009-08-05,,WM,WM,,Waste Management
+2009-08-19,2025-03-24,FMC,FMC,market cap,FMC Corporation
+2009-09-01,2015-03-18,CFN,?CFN,acquired,CareFusion
+2009-09-09,2016-05-23,ARG,?ARG,acquired,Airgas
+2009-10-16,2017-03-20,FSLR,FSLR,market cap,First Solar
+2009-11-06,2018-02-27,PCLN,BKNG,,Priceline.com
+2009-12-01,,AON,AON,,Aon Corporation
+2009-12-21,2014-04-02,CLF,CLF,market cap,Cliffs Natural Resources
+2009-12-21,2017-06-19,MJN,?MJN,acquired,Mead Johnson Nutrition
+2009-12-21,,ROST,ROST,,Ross Stores
+2009-12-21,2013-09-23,SAI,SAI,market cap,SAIC
+2009-12-21,,V,V,,Visa
+2009-12-23,,ROP,ROP,,Roper Industries
+2010-01-29,,NRG,NRG,,NRG Energy
+2010-02-08,2017-03-20,URBN,URBN,market cap,Urban Outfitters
+2010-02-16,,BRK.B,BRK-B,,Berkshire Hathaway
+2010-03-01,2022-04-11,DISCA,?DISCA,acquired,Discovery Communications
+2010-03-01,2020-05-22,HP,HP,market cap,Helmerich & Payne
+2010-03-15,,OKE,OKE,,ONEOK
+2010-04-30,2022-06-08,CERN,?CERN,acquired,Cerner
+2010-06-23,,NEE,NEE,,NextEra Energy
+2010-06-28,2025-10-31,KMX,KMX,market cap,CarMax
+2010-07-01,2015-07-01,QEP,QEP,market cap,QEP Resources
+2010-07-15,2016-01-15,ACE,CB,,ACE Limited
+2010-08-27,2016-09-06,TYC,,,Tyco International
+2010-11-17,,IR,IR,,Ingersoll-Rand
+2010-12-20,2016-06-24,CVC,?CVC,acquired,Cablevision Systems
+2010-12-20,,FFIV,FFIV,,F5 Networks
+2010-12-20,,NFLX,NFLX,,Netflix
+2010-12-20,2019-02-15,NFX,?NFX,acquired,Newfield Exploration
+2011-01-04,2012-05-25,MMI,?MMI,acquired,Motorola Mobility
+2011-01-04,,MSI,MSI,,Motorola Solutions
+2011-01-18,2015-07-20,NE,NE,market cap,Noble Corporation
+2011-02-28,2011-12-06,JOYG,JOY,market cap,Joy Global
+2011-03-01,2015-01-27,COV,?COV,acquired,Covidien
+2011-04-01,,EW,EW,,Edwards Lifesciences
+2011-04-04,,BLK,BLK,,BlackRock
+2011-04-28,,CMG,CMG,,Chipotle Mexican Grill
+2011-05-06,2017-08-29,WFM,?WFM,acquired,Whole Foods Market
+2011-06-02,2012-10-02,ANR,ANR,market cap,Alpha Natural Resources
+2011-07-01,,MPC,MPC,,Marathon Petroleum
+2011-07-06,,ACN,ACN,,Accenture
+2011-09-26,2026-12-21,MOS,MOS,market cap,The Mosaic Company
+2011-10-04,2014-05-01,BEAM,?BEAM,acquired,Beam Inc.
+2011-10-17,,TEL,TEL,,TE Connectivity
+2011-11-01,,XYL,XYL,,Xylem
+2011-11-23,2012-12-03,CBE,?CBE,acquired,Cooper Industries
+2011-12-01,2019-12-05,VIAB,?VIAB,acquired,Viacom
+2011-12-06,2015-10-08,JOY,JOY,market cap,Joy Global
+2011-12-13,2011-12-16,AGL,?GAS,acquired,AGL Resources
+2011-12-16,2016-07-01,GAS,?GAS,acquired,AGL Resources
+2011-12-19,2025-03-24,BWA,BWA,market cap,BorgWarner
+2011-12-19,,DLTR,DLTR,,Dollar Tree
+2011-12-19,2021-09-20,PRGO,PRGO,market cap,Perrigo
+2011-12-20,2026-08-05,EA,?EA,acquired,Electronic Arts
+2011-12-21,2019-12-23,TRIP,TRIP,market cap,TripAdvisor
+2012-01-03,2014-03-24,WPX,WPX,market cap,WPX Energy
+2012-03-14,,CCI,CCI,,Crown Castle International
+2012-04-04,2016-01-05,FOSL,FOSL,market cap,Fossil
+2012-05-01,,PSX,PSX,,Phillips 66
+2012-05-25,2021-07-21,ALXN,?ALXN,acquired,Alexion Pharmaceuticals
+2012-05-25,,KMI,KMI,,Kinder Morgan
+2012-06-05,,LRCX,LRCX,,Lam Research
+2012-06-29,,MNST,MNST,,Monster Beverage
+2012-07-02,,STX,STX,,Seagate Technology
+2012-07-31,2016-03-30,ESV,ESV,market cap,Ensco
+2012-09-05,,LYB,LYB,,LyondellBasell Industries
+2012-10-01,2016-05-03,ADT,?ADT,acquired,The ADT Corporation
+2012-10-01,,PNR,PNR,,Pentair
+2012-10-02,2015-07-06,KRFT,?KRFT,acquired,Kraft Foods Group
+2012-10-02,,MDLZ,MDLZ,,Mondelez International
+2012-10-05,2015-03-12,PETM,?PETM,acquired,PetSmart
+2012-12-03,,DG,DG,,Dollar General
+2012-12-12,,GRMN,GRMN,,Garmin
+2012-12-24,2017-12-05,DLPH,APTV,,Delphi Automotive
+2013-01-02,,ABBV,ABBV,,AbbVie
+2013-01-24,2015-06-15,ACT,?AGN,acquired,Actavis
+2013-02-14,2022-09-19,PVH,PVH,market cap,PVH
+2013-05-01,,REGN,REGN,,Regeneron Pharmaceuticals
+2013-05-09,2019-12-23,MAC,MAC,market cap,Macerich
+2013-05-14,2016-04-28,MHFI,SPGI,,McGraw Hill Financial
+2013-05-24,2021-12-14,KSU,?KSU,acquired,Kansas City Southern
+2013-06-07,,GM,GM,,General Motors
+2013-06-24,,ZTS,ZTS,,Zoetis
+2013-07-01,,FOXA,FOXA,,Twenty-First Century Fox
+2013-07-09,2022-10-12,NLSN,?NLSN,acquired,Nielsen Holdings
+2013-09-11,,DAL,DAL,,Delta Air Lines
+2013-09-23,,AME,AME,,Ametek
+2013-09-23,,VRTX,VRTX,,Vertex Pharmaceuticals
+2013-10-29,2017-07-26,RIG,RIG,market cap,Transocean
+2013-11-13,2019-01-02,KORS,CPRI,market cap,Michael Kors
+2013-11-29,2014-09-22,GHC,GHC,market cap,Graham Holdings
+2013-12-02,,ALLE,ALLE,,Allegion
+2013-12-02,2021-08-03,LB,BBWI,market cap,L Brands
+2013-12-10,2018-08-28,GGP,?GGP,acquired,General Growth Properties
+2013-12-23,2020-06-22,ADS,ADS,market cap,Alliance Data Systems
+2013-12-23,2022-06-09,FB,META,,Facebook
+2013-12-23,2025-12-22,MHK,MHK,market cap,Mohawk Industries
+2014-01-24,,TSCO,TSCO,,Tractor Supply
+2014-03-24,2016-03-07,GMCR,?GMCR,acquired,Keurig Green Mountain
+2014-04-02,,ESS,ESS,,Essex Property Trust
+2014-04-03,,GOOGL,GOOGL,,Google (Class A)
+2014-05-01,2018-06-05,NAVI,NAVI,market cap,Navient
+2014-05-01,2016-12-07,UA,UAA,,Under Armour
+2014-05-08,,AVGO,AVGO,,Avago Technologies
+2014-06-23,2020-03-03,XEC,?XEC,acquired,Cimarex Energy
+2014-07-01,2019-12-23,AMG,AMG,market cap,Affiliated Managers Group
+2014-07-02,,MLM,MLM,,Martin Marietta Materials
+2014-08-07,2022-04-11,DISCK,?DISCK,acquired,Discovery Communications (Class C)
+2014-08-19,2017-07-26,MNK,MNK,market cap,Mallinckrodt
+2014-09-22,,UHS,UHS,,Universal Health Services
+2014-09-22,,URI,URI,,United Rentals
+2014-11-05,2017-10-13,LVLT,?LVLT,acquired,Level 3 Communications
+2014-12-03,2022-06-28,ANTM,ELV,,Anthem
+2014-12-05,,RCL,RCL,,Royal Caribbean Cruises
+2014-12-31,2025-08-28,WBA,?WBA,acquired,Walgreens Boots Alliance
+2015-01-27,2017-03-02,ENDP,ENDP,market cap,Endo International
+2015-01-27,,HCA,HCA,,HCA Holdings
+2015-02-19,,ES,ES,,Eversource Energy
+2015-03-12,,SWKS,SWKS,,Skyworks Solutions
+2015-03-18,,HSIC,HSIC,,Henry Schein
+2015-03-23,2024-09-23,AAL,AAL,market cap,American Airlines Group
+2015-03-23,,EQIX,EQIX,,Equinix
+2015-03-23,2021-12-20,HBI,HBI,market cap,Hanesbrands
+2015-03-23,2021-03-22,SLG,SLG,market cap,SL Green Realty
+2015-04-07,,O,O,,Realty Income
+2015-06-12,2024-12-23,QRVO,QRVO,market cap,Qorvo
+2015-06-15,2020-05-12,AGN,?AGN,acquired,Allergan plc
+2015-06-29,2017-06-02,TGNA,TGNA,market cap,TEGNA
+2015-06-29,,ZBH,ZBH,,Zimmer Biomet Holdings
+2015-07-01,2016-06-03,BXLT,?BXLT,acquired,Baxalta
+2015-07-01,,JBHT,JBHT,,J.B. Hunt Transport Services
+2015-07-02,2016-07-06,CPGX,?CPGX,acquired,Columbia Pipeline Group
+2015-07-02,2024-07-08,WRK,,,WestRock
+2015-07-06,,KHC,KHC,,Kraft Heinz
+2015-07-09,2023-08-25,AAP,AAP,acquired,Advance Auto Parts
+2015-07-20,,PYPL,PYPL,,PayPal Holdings
+2015-07-29,2018-03-19,SIG,SIG,market cap,Signet Jewelers
+2015-08-31,2023-10-18,ATVI,?ATVI,acquired,Activision Blizzard
+2015-09-03,,UAL,UAL,,United Continental Holdings
+2015-09-21,2015-12-14,CMCSK,,,Comcast (Class A Special)
+2015-09-21,,FOX,FOX,,Twenty-First Century Fox (Class B)
+2015-09-21,,NWS,NWS,,News Corp (Class B)
+2015-10-08,,VRSK,VRSK,,Verisk Analytics
+2015-11-02,,HPE,HPE,,Hewlett Packard Enterprise
+2015-11-10,2015-11-11,FCPT,FCPT,market cap,Four Corners Property Trust
+2015-11-18,,SYF,SYF,,Synchrony Financial
+2015-11-19,2024-06-24,ILMN,ILMN,market cap,Illumina
+2015-11-30,2018-04-04,CSRA,?CSRA,acquired,CSRA
+2015-12-29,,CHD,CHD,,Church & Dwight
+2016-01-05,2022-01-10,WLTW,?WLTW,acquired,Willis Towers Watson
+2016-01-15,,CB,CB,,Chubb Limited
+2016-01-19,,EXR,EXR,,Extra Space Storage
+2016-02-01,,CFG,CFG,,Citizens Financial Group
+2016-02-01,,FRT,FRT,,Federal Realty Investment Trust
+2016-02-22,2021-01-21,CXO,?CXO,acquired,Concho Resources
+2016-03-04,,AWK,AWK,,American Water Works
+2016-03-07,,UDR,UDR,,UDR
+2016-03-30,,CNC,CNC,,Centene
+2016-03-30,2026-04-09,HOLX,?HOLX,acquired,Hologic
+2016-04-04,2019-08-09,FL,FL,market cap,Foot Locker
+2016-04-08,2016-12-07,UA.C,,,Under Armour (Class C)
+2016-04-18,,ULTA,ULTA,,Ulta Salon Cosmetics & Fragrance
+2016-04-25,,GPN,GPN,,Global Payments
+2016-04-28,,SPGI,SPGI,,S&P Global
+2016-05-03,2018-06-18,AYI,AYI,market cap,Acuity Brands
+2016-05-13,2023-12-18,ALK,ALK,market cap,Alaska Air Group
+2016-05-18,,DLR,DLR,,Digital Realty Trust
+2016-05-23,2025-12-22,LKQ,LKQ,market cap,LKQ Corporation
+2016-05-31,,AJG,AJG,,Arthur J. Gallagher & Co.
+2016-06-03,,TDG,TDG,,TransDigm Group
+2016-06-24,2022-12-15,FBHS,FBIN,market cap,Fortune Brands Home & Security
+2016-07-01,,ALB,ALB,,Albemarle
+2016-07-01,,LNT,LNT,,Alliant Energy
+2016-07-05,,FTV,FTV,,Fortive
+2016-09-06,,MTD,MTD,,Mettler-Toledo International
+2016-09-08,,CHTR,CHTR,,Charter Communications
+2016-09-23,,COO,COO,,The Cooper Companies
+2016-10-03,2020-09-21,COTY,COTY,market cap,Coty
+2016-11-01,2020-04-01,ARNC,HWM,,Arconic
+2016-12-02,2018-10-11,EVHC,?EVHC,acquired,Envision Healthcare
+2016-12-02,,MAA,MAA,,Mid-America Apartment Communities
+2016-12-07,2022-06-21,UA,UA,market cap,Under Armour
+2016-12-07,2022-06-21,UAA,UAA,market cap,Under Armour (Class A)
+2017-01-05,,IDXX,IDXX,,IDEXX Laboratories
+2017-02-28,,INCY,INCY,,Incyte
+2017-03-01,,CBOE,CBOE,,CBOE Holdings
+2017-03-02,,REG,REG,,Regency Centers
+2017-03-13,2023-06-20,DISH,DISH,market cap,DISH Network
+2017-03-16,,SNPS,SNPS,,Synopsys
+2017-03-20,,AMD,AMD,,Advanced Micro Devices
+2017-03-20,2026-12-21,ARE,ARE,market cap,Alexandria Real Estate Equities
+2017-03-20,,RJF,RJF,,Raymond James Financial
+2017-04-04,2023-10-03,DXC,DXC,market cap,DXC Technology
+2017-04-05,,IT,IT,,Gartner
+2017-06-02,2022-03-02,INFO,?INFO,acquired,IHS Markit
+2017-06-19,,ALGN,ALGN,,Align Technology
+2017-06-19,2025-07-18,ANSS,?ANSS,acquired,ANSYS
+2017-06-19,,HLT,HLT,,Hilton Worldwide Holdings
+2017-06-19,2023-07-10,RE,EG,,Everest Re Group
+2017-07-05,2019-10-18,BHGE,BKR,,Baker Hughes a GE Company
+2017-07-26,,AOS,AOS,,A. O. Smith
+2017-07-26,2022-10-03,DRE,?DRE,acquired,Duke Realty
+2017-07-26,,MGM,MGM,,MGM Resorts International
+2017-07-26,,PKG,PKG,,Packaging Corporation of America
+2017-07-26,,RMD,RMD,,ResMed
+2017-08-01,2018-10-01,ANDV,?ANDV,acquired,Andeavor
+2017-08-07,2019-04-02,BHF,BHF,market cap,Brighthouse Financial
+2017-08-29,2017-11-15,Q,IQV,,Quintiles IMS Holdings
+2017-09-01,2019-06-03,DWDP,DD,,DowDuPont
+2017-09-01,,SBAC,SBAC,,SBA Communications
+2017-09-18,,CDNS,CDNS,,Cadence Design Systems
+2017-10-13,,NCLH,NCLH,,Norwegian Cruise Line Holdings
+2017-10-31,,TPR,TPR,,Tapestry
+2017-11-15,,IQV,IQV,,IQVIA Holdings
+2017-12-05,,APTV,APTV,,Aptiv
+2018-01-03,,HII,HII,,Huntington Ingalls Industries
+2018-02-27,,BKNG,BKNG,,Booking Holdings
+2018-02-28,,WELL,WELL,,Welltower
+2018-03-07,2022-06-21,IPGP,IPGP,market cap,IPG Photonics
+2018-03-19,,CBRE,CBRE,,CBRE Group
+2018-03-19,2019-10-03,NKTR,NKTR,market cap,Nektar Therapeutics
+2018-03-19,2023-03-15,SIVB,?SIVB,bankruptcy,SVB Financial Group
+2018-03-19,,TTWO,TTWO,,Take-Two Interactive
+2018-04-04,,MSCI,MSCI,,MSCI
+2018-05-24,2019-09-26,JEF,JEF,market cap,Jefferies Financial Group
+2018-05-31,2022-12-22,ABMD,?ABMD,acquired,Abiomed
+2018-06-05,,EVRG,EVRG,,Evergy
+2018-06-07,2022-11-01,TWTR,?TWTR,acquired,Twitter
+2018-06-18,,BR,BR,,Broadridge Financial Solutions
+2018-06-18,2021-06-04,HFC,HFC,market cap,HollyFrontier
+2018-06-20,2024-03-25,FLT,CPAY,,FleetCor Technologies
+2018-07-02,,CPRT,CPRT,,Copart
+2018-08-28,,ANET,ANET,,Arista Networks
+2018-09-17,2020-01-28,WCG,?WCG,acquired,WellCare
+2018-10-01,,ROL,ROL,,Rollins
+2018-10-11,,FTNT,FTNT,,Fortinet
+2018-11-06,,KEYS,KEYS,,Keysight
+2018-11-06,,LIN,LIN,,Linde plc
+2018-11-13,,JKHY,JKHY,,Jack Henry & Associates
+2018-12-03,,FANG,FANG,,Diamondback Energy
+2018-12-03,2026-03-23,LW,LW,market cap,Lamb Weston
+2018-12-03,2021-08-30,MXIM,?MXIM,acquired,Maxim Integrated
+2018-12-24,2025-03-24,CE,CE,market cap,Celanese
+2019-01-02,2020-05-12,CPRI,CPRI,market cap,Capri Holdings
+2019-01-02,2023-05-04,FRC,?FRC,bankruptcy,First Republic Bank
+2019-01-18,2025-03-24,TFX,TFX,market cap,Teleflex
+2019-02-15,,ATO,ATO,,Atmos Energy
+2019-02-27,,WAB,WAB,,Wabtec
+2019-03-19,2019-03-20,TFCF,?TFCF,acquired,Twenty-First Century Fox (Class B)
+2019-03-19,2019-03-20,TFCFA,?TFCFA,acquired,Twenty-First Century Fox (Class A)
+2019-04-02,,DOW,DOW,,Dow
+2019-06-03,2026-10-06,CTVA,CTVA,market cap,Corteva
+2019-06-03,,DD,DD,,DuPont
+2019-06-07,2019-06-11,BMS,,,Bemis
+2019-06-11,,AMCR,AMCR,,Amcor
+2019-07-01,,LHX,LHX,,L3Harris Technologies
+2019-07-01,2025-09-22,MKTX,MKTX,market cap,MarketAxess
+2019-07-15,,TMUS,TMUS,,T-Mobile US
+2019-08-08,,GL,GL,,Globe Life
+2019-08-09,,IEX,IEX,,IDEX Corporation
+2019-08-09,,LDOS,LDOS,,Leidos
+2019-09-23,,CDW,CDW,,CDW
+2019-09-26,,NVR,NVR,,NVR
+2019-10-03,,LVS,LVS,,Las Vegas Sands
+2019-10-18,,BKR,BKR,,Baker Hughes
+2019-11-05,2022-11-08,NLOK,GEN,,NortonLifeLock
+2019-11-05,2024-03-04,PEAK,DOC,,Healthpeak Properties
+2019-11-21,,NOW,NOW,,ServiceNow
+2019-12-05,2022-02-17,VIAC,SKYD,,ViacomCBS
+2019-12-05,,WRB,WRB,,W. R. Berkley Corporation
+2019-12-09,,ODFL,ODFL,,Old Dominion Freight Line
+2019-12-09,,TFC,TFC,,Truist Financial
+2019-12-10,,J,J,,Jacobs Engineering Group
+2019-12-23,,LYV,LYV,,Live Nation Entertainment
+2019-12-23,,STE,STE,,Steris
+2019-12-23,,ZBRA,ZBRA,,Zebra Technologies
+2020-01-28,2026-03-23,PAYC,PAYC,market cap,Paycom
+2020-03-03,,TT,TT,,Trane Technologies
+2020-04-01,,HWM,HWM,,Howmet Aerospace
+2020-04-03,,CARR,CARR,,Carrier
+2020-04-03,,OTIS,OTIS,,Otis Worldwide
+2020-04-03,,RTX,RTX,,Raytheon Technologies
+2020-05-12,,DPZ,DPZ,,Domino's Pizza
+2020-05-12,,DXCM,DXCM,,Dexcom
+2020-05-22,,WST,WST,,West Pharmaceutical Services
+2020-06-22,2024-09-23,BIO,BIO,market cap,Bio-Rad Laboratories
+2020-06-22,,TDY,TDY,,Teledyne
+2020-06-22,,TYL,TYL,,Tyler Technologies
+2020-09-18,2023-03-20,LUMN,LUMN,market cap,Lumen Technologies
+2020-09-21,2024-12-23,CTLT,?CTLT,acquired,Catalent
+2020-09-21,2024-09-23,ETSY,ETSY,market cap,Etsy
+2020-09-21,,TER,TER,,Teradyne
+2020-10-07,2026-06-22,POOL,POOL,market cap,Pool Corporation
+2020-10-09,2021-03-22,VNT,VNT,market cap,Vontier
+2020-11-17,,VTRS,VTRS,,Viatris
+2020-12-21,,TSLA,TSLA,,Tesla
+2021-01-07,2025-09-22,ENPH,ENPH,market cap,Enphase Energy
+2021-01-21,,TRMB,TRMB,,Trimble
+2021-02-12,,MPWR,MPWR,,Monolithic Power Systems
+2021-03-22,2025-09-22,CZR,CZR,market cap,Caesars Entertainment
+2021-03-22,,GNRC,GNRC,,Generac Holdings
+2021-03-22,,NXPI,NXPI,,NXP
+2021-03-22,2022-09-19,PENN,PENN,market cap,Penn National Gaming
+2021-04-20,,PTC,PTC,,PTC
+2021-05-14,,CRL,CRL,,Charles River Laboratories
+2021-06-03,2023-10-18,OGN,OGN,market cap,Organon & Co.
+2021-07-21,,MRNA,MRNA,,Moderna
+2021-08-03,2024-10-01,BBWI,BBWI,market cap,Bath & Body Works
+2021-08-30,2026-12-04,TECH,?TECH,acquired,Bio-Techne
+2021-09-20,,BRO,BRO,,Brown & Brown
+2021-09-20,2024-02-01,CDAY,?DAY,acquired,Ceridian
+2021-09-20,2026-03-23,MTCH,MTCH,market cap,Match Group
+2021-10-04,2026-05-07,CTRA,?CTRA,acquired,Coterra Energy
+2021-12-14,2026-06-02,EPAM,EPAM,market cap,EPAM Systems
+2021-12-20,,FDS,FDS,,FactSet
+2021-12-20,2023-03-15,SBNY,?SBNY,bankruptcy,Signature Bank
+2021-12-20,2023-12-18,SEDG,SEDG,market cap,SolarEdge
+2022-01-10,,WTW,WTW,,Willis Towers Watson
+2022-02-02,,CEG,CEG,,Constellation Energy
+2022-02-15,,NDSN,NDSN,,Nordson Corporation
+2022-02-17,2025-08-08,PARA,SKYD,,Paramount Global
+2022-03-02,2026-03-23,MOH,MOH,market cap,Molina Healthcare
+2022-04-04,,CPT,CPT,,Camden Property Trust
+2022-04-11,2026-10-06,WBD,?WBD,acquired,Warner Bros. Discovery
+2022-05-10,,BALL,BALL,,Ball Corporation
+2022-06-08,,VICI,VICI,,Vici Properties
+2022-06-09,,META,META,,Meta Platforms
+2022-06-21,,KDP,KDP,,Keurig Dr Pepper
+2022-06-21,,ON,ON,,ON Semiconductor
+2022-06-28,,ELV,ELV,,Elevance Health
+2022-09-19,,CSGP,CSGP,,CoStar Group
+2022-09-19,,INVH,INVH,,Invitation Homes
+2022-10-03,,EQT,EQT,,EQT Corporation
+2022-10-03,,PCG,PCG,,PG&E
+2022-10-12,,TRGP,TRGP,,Targa Resources
+2022-11-01,,ACGL,ACGL,,Arch Capital Group
+2022-11-08,,GEN,GEN,,Gen Digital
+2022-12-15,2022-12-19,FBIN,FBIN,market cap,Fortune Brands Innovations
+2022-12-15,2022-12-19,MBC,MBC,market cap,MasterBrand
+2022-12-19,,FSLR,FSLR,,First Solar
+2022-12-22,,STLD,STLD,,Steel Dynamics
+2023-01-04,,GEHC,GEHC,,GE HealthCare
+2023-03-15,,BG,BG,,Bunge Global
+2023-03-15,,PODD,PODD,,Insulet
+2023-03-20,,FICO,FICO,,Fair Isaac
+2023-05-04,,AXON,AXON,,Axon Enterprise
+2023-05-16,,RVTY,RVTY,,Revvity
+2023-06-07,2025-11-11,FI,FISV,,Fiserv
+2023-06-20,,PANW,PANW,,Palo Alto Networks
+2023-07-10,,EG,EG,,Everest Group
+2023-08-25,2026-11-04,KVUE,?KVUE,acquired,Kenvue
+2023-08-30,,COR,COR,,Cencora
+2023-09-18,,ABNB,ABNB,,Airbnb
+2023-09-18,,BX,BX,,Blackstone
+2023-10-02,,VLTO,VLTO,,Veralto
+2023-10-18,,HUBB,HUBB,,Hubbell
+2023-10-18,,LULU,LULU,,Lululemon Athletica
+2023-12-18,2026-09-21,BLDR,BLDR,market cap,Builders FirstSource
+2023-12-18,,JBL,JBL,,Jabil
+2023-12-18,,UBER,UBER,,Uber
+2024-02-01,2026-02-09,DAY,?DAY,acquired,Dayforce
+2024-03-04,,DOC,DOC,,Healthpeak Properties
+2024-03-18,,DECK,DECK,,Deckers Brands
+2024-03-18,,SMCI,SMCI,,Supermicro
+2024-03-25,,CPAY,CPAY,,Corpay
+2024-04-01,,SOLV,SOLV,,Solventum
+2024-04-02,,GEV,GEV,,GE Vernova
+2024-05-08,,VST,VST,,Vistra
+2024-06-24,,CRWD,CRWD,,CrowdStrike
+2024-06-24,,GDDY,GDDY,,GoDaddy
+2024-06-24,,KKR,KKR,,KKR
+2024-07-08,,SW,SW,,Smurfit Westrock
+2024-09-23,,DELL,DELL,,Dell Technologies
+2024-09-23,,ERIE,ERIE,,Erie Indemnity
+2024-09-23,,PLTR,PLTR,,Palantir Technologies
+2024-09-30,2024-12-23,AMTM,AMTM,market cap,Amentum
+2024-11-26,,TPL,TPL,,Texas Pacific Land Corporation
+2024-12-23,,APO,APO,,Apollo Global Management
+2024-12-23,,LII,LII,,Lennox International
+2024-12-23,,WDAY,WDAY,,"Workday, Inc."
+2025-03-24,,DASH,DASH,,DoorDash
+2025-03-24,,EXE,EXE,,Expand Energy
+2025-03-24,,TKO,TKO,,TKO Group Holdings
+2025-03-24,,WSM,WSM,,"Williams-Sonoma, Inc."
+2025-05-19,,COIN,COIN,,Coinbase
+2025-07-09,,DDOG,DDOG,,Datadog
+2025-07-18,2026-09-21,TTD,TTD,market cap,The Trade Desk
+2025-07-23,,XYZ,XYZ,,"Block, Inc."
+2025-08-08,2026-10-06,PSKY,SKYD,,Paramount Skydance
+2025-08-28,,IBKR,IBKR,,Interactive Brokers
+2025-09-22,,APP,APP,,AppLovin
+2025-09-22,,EME,EME,,Emcor
+2025-09-22,,HOOD,HOOD,,Robinhood Markets
+2025-10-30,2025-12-22,SOLS,SOLS,market cap,Solstice Advanced Materials
+2025-11-03,,Q,Q,,Qnity Electronics
+2025-11-11,,FISV,FISV,,Fiserv
+2025-11-28,,SNDK,SNDK,,Sandisk
+2025-12-11,,ARES,ARES,,Ares Management
+2025-12-22,,CRH,CRH,,CRH
+2025-12-22,,CVNA,CVNA,,Carvana
+2025-12-22,,FIX,FIX,,Comfort Systems USA
+2026-01-14,,MRSH,MRSH,,Marsh McLennan
+2026-02-09,,CIEN,CIEN,,Ciena
+2026-03-23,,COHR,COHR,,Coherent Corp.
+2026-03-23,,LITE,LITE,,Lumentum
+2026-03-23,2026-06-24,SATS,ECHO,,EchoStar
+2026-03-23,,VRT,VRT,,Vertiv
+2026-04-09,,CASY,CASY,,Casey's
+2026-05-07,,VEEV,VEEV,,Veeva Systems
+2026-05-21,,BNY,BNY,,BNY
+2026-06-01,,FDXF,FDXF,,FedEx Freight
+2026-06-22,,FLEX,FLEX,,Flex Ltd.
+2026-06-22,,MRVL,MRVL,,Marvell Technology
+2026-06-24,,ECHO,ECHO,,EchoStar
+2026-06-29,,HONA,HONA,,Honeywell Aerospace
+2026-08-05,,FERG,FERG,,Ferguson Enterprises
+2026-08-18,,RDDT,RDDT,,Reddit
+2026-08-18,,VMRK,VMRK,,Vivmark Residential
+2026-09-21,,BE,BE,,Bloom Energy
+2026-09-21,,ILMN,ILMN,,"Illumina, Inc."
+2026-09-21,,P,P,,Everpure
+2026-10-01,,VYLR,VYLR,,Vylor
+2026-10-06,,SKYD,SKYD,,Skydance
+2026-10-06,,TWLO,TWLO,,Twilio
+2026-11-04,,OKTA,OKTA,,"Okta, Inc."
+2026-12-02,,SN,SN,,SharkNinja
+2026-12-04,,RKT,RKT,,Rocket Companies
+2026-12-21,,LNG,LNG,,Cheniere Energy
+2026-12-21,,ROIV,ROIV,,Roivant Sciences

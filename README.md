@@ -10,7 +10,7 @@ Streamlit app to follow a portfolio: what it is worth, how much risk it carries,
 | **Risk** | Volatility, bad week, independent bets, past crises replayed on today's holdings, correlations |
 | **Rebalance** | Five targets, how uncertain each one is, and orders in whole units with commissions and tax |
 | **Backtest** | The same methods out of sample, and whether the difference is more than luck |
-| **Strategy** | Six published signals (momentum, reversal, low volatility and others) on a list of stocks, and whether they survive the checks |
+| **Strategy** | Six published signals on the S&P 500 as it was each day, on asset classes, and on every US stock since 1926 |
 
 ## How the numbers are made
 
@@ -47,7 +47,13 @@ The password protects the app, not the repository. **If `DATA_REPO` is public, a
 
 ## Strategy page
 
-A strategy is called promising only if its edge has a t of 3 or more, a Deflated Sharpe Ratio of at least 95% counting every attempt ever recorded, and shows up in both halves of the period. Then the years after a fixed day, hidden until that moment, can be opened once. Attempts are saved in `strategy_trials.json` next to the portfolios. "Try to prove it is fake" runs the strategy on shuffled prices. The lists are today's companies, so survivorship bias remains.
+**Lists that do not know the future.** The main universe is the S&P 500 with its members of each day, from `data/sp500_members.csv`. A stock can be bought only while it is a member; a delisted one is closed at its last price. Yahoo no longer has every company that left, so the page shows how much of the index is covered each year and measures the bias that remains against RSP, the fund that owns the index in equal parts. From 2006 to 2023 it was about 1.7% a year.
+
+**A century of US stocks.** Momentum, reversal and low volatility on all NYSE, AMEX and NASDAQ stocks, delisted included, from Ken French's Data Library. Read at run time, not stored here.
+
+**Verdict.** A strategy is promising only if its alpha against the list has a t of 3 or more, a Deflated Sharpe Ratio of at least 95% counting every attempt ever recorded, and shows up in both halves of the period. Then the years after a fixed day, hidden until that moment, can be opened once. Attempts are saved in `strategy_trials.json` next to the portfolios. "Try to prove it is luck" compares the strategy with copies that pick stocks at random.
+
+To refresh the membership list: `python tools/build_sp500_members.py`. It starts from [fja05680/sp500](https://github.com/fja05680/sp500) (MIT License), follows ticker changes, and refuses tickers that now belong to another company: Yahoo answers `WM` with Waste Management, not with Washington Mutual.
 
 ## Development
 
@@ -57,6 +63,6 @@ streamlit run streamlit_app.py
 pytest
 ```
 
-`engine.py` holds prices, estimates and optimisation; `analytics.py` everything built on them; `views/` one file per page. Typeface: Archivo, SIL Open Font License (`static/`).
+`engine.py` holds prices, estimates and optimisation; `analytics.py` everything built on them; `strategies.py`, `universe.py` and `french.py` the Strategy page; `views/` one file per page. Typeface: Archivo, SIL Open Font License (`static/`).
 
 Not investment or tax advice.

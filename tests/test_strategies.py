@@ -46,12 +46,35 @@ def test_noise_is_rejected():
     assert max(t) < 3
 
 
-def test_planted_momentum_is_found_and_shuffling_kills_it():
+def test_planted_momentum_is_found_and_random_picks_do_not_match_it():
     px, vol, r = market(3, persistence=0.0001)
     res = S.run(S.LIBRARY["mom"], px, vol, r, default("mom"), **COMMON)
-    assert tstat(res.edge) > 3
-    z = S.noise_test(S.LIBRARY["mom"], px, vol, default("mom"), None, n=15, **COMMON)
-    assert (z >= res.edge.mean() * S.DAYS).mean() == 0
+    assert S.alpha(res.returns, res.bench, 0.02)["t"] > 3
+    c = {k: v for k, v in COMMON.items() if k not in ("rf", "cost_bp")}
+    real, z = S.random_picks(S.LIBRARY["mom"], px, vol, default("mom"), px.index[-1], 0.02, n=12, eligible=px.notna(), **c)
+    assert real > z.max() and abs(z.mean()) < 0.03
+
+
+def test_alpha_takes_out_the_benchmark():
+    rng = np.random.default_rng(0)
+    idx = pd.bdate_range("2010-01-01", periods=3000)
+    b = pd.Series(rng.normal(0.0005, 0.01, 3000), idx)
+    double = S.alpha(2 * b, b, 0.0)
+    assert double["beta"] == pytest.approx(2, abs=0.1) and abs(double["alpha"]) < 0.02
+    better = S.alpha(b * 0.5 + 0.0003 + rng.normal(0, 0.002, 3000), b, 0.0)
+    assert better["alpha"] == pytest.approx(0.0003 * 252, abs=0.02) and better["t"] > 3
+
+
+def test_only_members_are_bought_and_the_delisted_leave():
+    px, vol, r = market(5, n=20, days=1500)
+    ok = px.notna()
+    ok.iloc[:, 10:] = False                    # half of the list was never in the index
+    px.iloc[1000:, 0] = np.nan                 # and one member is delisted
+    px, vol, r = S.prepare(px, vol)
+    res = S.run(S.LIBRARY["lowvol"], px, vol, r, default("lowvol"), eligible=ok & px.notna(), **{**COMMON, "q": 0.5})
+    assert (res.weights.iloc[:, 10:].abs().to_numpy() == 0).all()
+    late = res.weights[res.weights.index > px.index[1030]]
+    assert (late.iloc[:, 0] == 0).all() and np.allclose(late.sum(axis=1), 1)
 
 
 def test_more_attempts_raise_the_bar():

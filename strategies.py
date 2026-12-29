@@ -232,9 +232,12 @@ def _simulate(rets: pd.DataFrame, has_px: np.ndarray, scores: pd.DataFrame, ivol
             if tgt is None:
                 skipped += 1
             else:
-                # an asset without a price today cannot be traded: it keeps its current weight
-                t = tgt.values.copy()
-                t[~has_px[i]] = w[~has_px[i]]
+                # no price for more than 5 days: delisted. The position was closed at its last price, and the
+                # money goes to the new list with everything else
+                t = np.where(has_px[i], tgt.values, 0.0)
+                gross = np.abs(tgt.values).sum()
+                if side == "long-only" and 0 < t.sum() < gross:
+                    t *= gross / t.sum()
                 tv = np.abs(t - w).sum()
                 cost = tv * cost_bp / 1e4
                 turn[rets.index[i]] = tv
@@ -256,9 +259,13 @@ def _simulate(rets: pd.DataFrame, has_px: np.ndarray, scores: pd.DataFrame, ivol
 
 def run(strategy: Strategy, px: pd.DataFrame, vol: pd.DataFrame, rets: pd.DataFrame, params: dict,
         side: str = "long-only", q: float = 0.2, min_names: int = 3, weighting: str = "equal",
-        rebalance: int = 21, lag: int = 1, cost_bp: float = 10.0, rf: float = 0.02) -> Result:
-    scores = strategy.signal(px, vol, rets, params)
-    scores = scores.where(px.notna())                       # no price today, not eligible
+        rebalance: int = 21, lag: int = 1, cost_bp: float = 10.0, rf: float = 0.02,
+        eligible: pd.DataFrame | None = None, scores: pd.DataFrame | None = None) -> Result:
+    """eligible: which assets may be bought on each day (index membership); scores: replaces the signal."""
+    can = px.notna() if eligible is None else px.notna() & eligible.reindex(index=px.index, columns=px.columns).fillna(False)
+    if scores is None:
+        scores = strategy.signal(px, vol, rets, params)
+    scores = scores.where(can)                              # no price today or not a member: not eligible
     ivol = 1.0 / rets.rolling(63, min_periods=50).std().replace(0, np.nan)
     first_valid = scores.notna().sum(axis=1)
     if (first_valid > 0).sum() == 0:
@@ -270,7 +277,7 @@ def run(strategy: Strategy, px: pd.DataFrame, vol: pd.DataFrame, rets: pd.DataFr
     has_px = px.notna().values
     r, turn, names, wlog, skipped = _simulate(rets, has_px, scores, ivol, kind, side, q, min_names, weighting,
                                               rebalance, lag, cost_bp, rf, start)
-    bscore = pd.DataFrame(0.0, index=px.index, columns=px.columns).where(px.notna() & px.shift(DAYS).notna())
+    bscore = pd.DataFrame(0.0, index=px.index, columns=px.columns).where(can & px.shift(DAYS).notna())
     b, *_ = _simulate(rets, has_px, bscore, ivol, "bench", "long-only", 1.0, 1, "equal", rebalance, lag,
                       cost_bp, rf, start)
     b = b.reindex(r.index).fillna(0.0)
@@ -297,6 +304,37 @@ def stats(r: pd.Series, rf: float = 0.0, excess: bool = True) -> dict:
     return {"CAGR": cagr, "Volatility": vol, "Sharpe": sr,
             "Max drawdown": float((wealth / wealth.cummax() - 1).min()),
             "Positive months": float((m > 0).mean()), "t-stat (monthly)": t, "Years": years}
+
+
+def monthly(r: pd.Series) -> pd.Series:
+    return (1 + r).resample("ME").prod() - 1
+
+
+def alpha(r: pd.Series, bench: pd.Series, rf: float = 0.0) -> dict:
+    """Return not explained by simply owning more or less of the benchmark (Jensen's alpha), on months.
+
+    rf is yearly. Gives alpha per year, beta, the t of alpha and its yearly information ratio."""
+    m = pd.concat([monthly(r), monthly(bench)], axis=1, keys=["r", "b"]).dropna() - ((1 + rf) ** (1 / 12) - 1)
+    return alpha_monthly(m["r"], m["b"])
+
+
+def alpha_monthly(y: pd.Series, x: pd.Series) -> dict:
+    n = len(y)
+    if n < 24 or x.var() == 0:
+        return {"alpha": np.nan, "beta": np.nan, "t": np.nan, "ir": np.nan}
+    beta = float(np.cov(y, x)[0, 1] / x.var())
+    a = float(y.mean() - beta * x.mean())
+    e = y - a - beta * x
+    s2 = float((e ** 2).sum() / (n - 2))
+    se = np.sqrt(s2 * (1 / n + x.mean() ** 2 / ((x - x.mean()) ** 2).sum()))
+    return {"alpha": a * 12, "beta": beta, "t": a / se if se > 0 else np.nan, "ir": a / np.sqrt(s2) * np.sqrt(12) if s2 > 0 else np.nan}
+
+
+def hedged(r: pd.Series, bench: pd.Series, rf: float) -> pd.Series:
+    """Daily return of the strategy with the benchmark's share taken out, for the Deflated Sharpe Ratio."""
+    rf_d = (1 + rf) ** (1 / DAYS) - 1
+    b = alpha(r, bench, rf)["beta"]
+    return (r - rf_d) - (0.0 if np.isnan(b) else b) * (bench.reindex(r.index).fillna(0.0) - rf_d)
 
 
 def deflated_sharpe(r: pd.Series, trial_srs: list[float]) -> dict:
@@ -331,39 +369,41 @@ def daily_sharpe(r: pd.Series) -> float:
 
 
 # --------------------------------------------------------------------------- can it be fooled?
-def noise_test(strategy: Strategy, px: pd.DataFrame, vol: pd.DataFrame, params: dict, until: pd.Timestamp | None,
-               n: int = 30, block: int = 5, seed: int = 3, progress=None, **common) -> np.ndarray:
-    """Yearly edge of the same strategy on histories where the past cannot predict the future.
+def random_picks(strategy: Strategy, px: pd.DataFrame, vol: pd.DataFrame, params: dict, until: pd.Timestamp, rf: float,
+                 n: int = 30, seed: int = 3, progress=None, **common) -> tuple[float, np.ndarray]:
+    """Alpha of the strategy, before costs, and of n copies that give each day's scores to random stocks.
 
-    The days are shuffled in short blocks, all assets together: each asset keeps its average return,
-    its volatility and its correlation with the others, but the order of events is random. An edge
-    that survives here does not come from timing, it comes from owning today's winners."""
-    p = px if until is None else px[px.index <= until]
-    v = vol.reindex(p.index)
-    r = p.pct_change(fill_method=None)
-    T = len(p)
-    rng = np.random.default_rng(seed)
-    out = []
+    Same days, same members, same number of holdings: only the choice of the stocks is left to chance.
+    Costs are out because random picks would trade far more."""
+    common = {**common, "cost_bp": 0.0, "rf": rf}
+    rets = px.pct_change(fill_method=None)
+    can = px.notna() & common["eligible"].reindex(index=px.index, columns=px.columns).fillna(False)
+    score = strategy.signal(px, vol, rets, params).where(can)
+
+    def a(r: Result) -> float:
+        k = r.returns.index < until
+        return alpha(r.returns[k], r.bench[k], rf if common["side"] == "long-only" else 0.0)["alpha"]
+    real = a(run(strategy, px, vol, rets, params, scores=score, **common))
+    rng, v, out = np.random.default_rng(seed), score.values, []
+    rows = np.flatnonzero(np.isfinite(v).any(axis=1))
     for i in range(n):
-        k = int(np.ceil((T - 1) / block))
-        order = ((rng.permutation(k)[:, None] * block + np.arange(block)).ravel())
-        order = order[order < T - 1] + 1
-        rs = pd.DataFrame(r.values[order], index=p.index[1:], columns=p.columns)
-        vs = pd.DataFrame(v.values[order], index=p.index[1:], columns=p.columns)
-        # assets with a gap keep it: a missing return is a day without that asset
-        ps = (1 + rs.fillna(0.0)).cumprod().where(rs.notna())
-        res = run(strategy, ps, vs, rs, params, **common)
-        out.append(res.edge.mean() * DAYS)
+        m = np.full(v.shape, np.nan, dtype="float32")
+        for j in rows:
+            c = np.flatnonzero(np.isfinite(v[j]))
+            m[j, c] = v[j, rng.permutation(c)]
+        out.append(a(run(strategy, px, vol, rets, params, scores=pd.DataFrame(m, px.index, px.columns), **common)))
         if progress:
             progress((i + 1) / n)
-    return np.array(out)
+    return real, np.array(out)
 
 
 def verdict(edge_in: pd.Series, edge_out: pd.Series, dsr: float, t: float) -> list[tuple[str, bool | None, str]]:
-    """The checks a strategy must pass, each as (name, passed or None if not looked at, detail)."""
+    """The checks a strategy must pass, each as (name, passed or None if not looked at, detail).
+
+    The series are hedged: what the benchmark explains is already out, so their mean is the alpha."""
     half = len(edge_in) // 2
     a, b = edge_in.iloc[:half].mean() * DAYS, edge_in.iloc[half:].mean() * DAYS
-    checks = [("Too large to be luck (t of 3 or more)", bool(t >= 3), f"t = {t:.1f}"),
+    checks = [("Alpha too large to be luck (t of 3 or more)", bool(t >= 3), f"t = {t:.1f}"),
               ("Beats the best of all trials by luck (DSR 95%)", bool(dsr >= 0.95), f"DSR = {dsr:.0%}"),
               ("Present in both halves", bool(a > 0 and b > 0), f"{a:+.1%} and {b:+.1%} a year")]
     if len(edge_out) > 60:
