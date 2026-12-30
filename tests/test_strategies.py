@@ -89,3 +89,17 @@ def test_hidden_years_stay_hidden_until_opened():
     e = pd.Series(np.full(500, 0.001) + np.random.default_rng(0).normal(0, 0.001, 500))
     assert S.verdict(e, e.iloc[:0], 0.99, 4.0)[-1][1] is None
     assert S.verdict(e, -e, 0.99, 4.0)[-1][1] is False
+
+
+def test_reference_is_invested_from_the_first_day():
+    """The reference needs a year of prices. It used to sit in cash while short-window strategies were already trading."""
+    rng = np.random.default_rng(3)
+    days = pd.bdate_range("2010-01-01", periods=900)
+    px = pd.DataFrame(100 * np.exp(np.cumsum(rng.normal(0.0003, 0.01, (900, 12)), axis=0)), index=days,
+                      columns=[f"S{i}" for i in range(12)])
+    p, v, r = S.prepare(px, px * 0 + 1e6)
+    cash = 1.02 ** (1 / S.DAYS) - 1
+    for key, s in S.LIBRARY.items():
+        res = S.run(s, p, v, r, {k: x.default for k, x in s.params.items()}, rf=0.02)
+        assert res.returns.index[0] == res.bench.index[0]
+        assert (res.bench.iloc[:15] - cash).abs().max() > 1e-4, key

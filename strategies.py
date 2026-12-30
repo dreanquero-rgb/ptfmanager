@@ -270,14 +270,16 @@ def run(strategy: Strategy, px: pd.DataFrame, vol: pd.DataFrame, rets: pd.DataFr
     first_valid = scores.notna().sum(axis=1)
     if (first_valid > 0).sum() == 0:
         raise ValueError("The signal is never available: history too short for the chosen windows.")
-    start = int(np.argmax(first_valid.values > 0)) + lag
+    # the reference needs a year of prices: both start on the same day, or it would sit in cash while the strategy trades
+    bscore = pd.DataFrame(0.0, index=px.index, columns=px.columns).where(can & px.shift(DAYS).notna())
+    ready = (first_valid.values > 0) & bscore.notna().any(axis=1).values
+    start = (int(np.argmax(ready)) if ready.any() else len(rets)) + lag
     if start >= len(rets) - 2:
         raise ValueError("History too short for the chosen windows.")
     kind = strategy.kind
     has_px = px.notna().values
     r, turn, names, wlog, skipped = _simulate(rets, has_px, scores, ivol, kind, side, q, min_names, weighting,
                                               rebalance, lag, cost_bp, rf, start)
-    bscore = pd.DataFrame(0.0, index=px.index, columns=px.columns).where(can & px.shift(DAYS).notna())
     b, *_ = _simulate(rets, has_px, bscore, ivol, "bench", "long-only", 1.0, 1, "equal", rebalance, lag,
                       cost_bp, rf, start)
     b = b.reindex(r.index).fillna(0.0)
